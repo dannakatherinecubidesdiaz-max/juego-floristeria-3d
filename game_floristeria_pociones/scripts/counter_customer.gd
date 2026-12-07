@@ -11,6 +11,7 @@ var _next_customer_timer: float = 0.0
 
 func _ready() -> void:
 	add_to_group("interactable")
+	order_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	game_manager = get_tree().get_first_node_in_group("game_manager") as GameManager
 	_refresh_customer()
 
@@ -34,19 +35,9 @@ func interact(player: PlayerController) -> String:
 		return "El cliente espera un producto terminado en tu mano."
 
 	var product: Dictionary = game_manager.finished_product
-	var order: Dictionary = game_manager.current_order
-	var required_kind: String = str(order.get("required_kind", ""))
-	var product_kind: String = str(product.get("kind", ""))
-	if product_kind != required_kind:
-		var expected_name: String = "ramo" if required_kind == "bouquet" else "perfume"
-		return "Este pedido requiere un %s, no ese producto." % expected_name
-	var product_tags: Array = product.get("tags", [])
-	var required_tags: PackedStringArray = order.get("required_tags", PackedStringArray())
-	for required_tag in required_tags:
-		if not product_tags.has(required_tag):
-			return "Aún no cumple el pedido: falta la etiqueta «%s»." % required_tag
-	if int(product.get("ingredient_count", 0)) < int(order.get("required_count", 1)):
-		return "El pedido necesita más ingredientes en la receta."
+	var product_error := game_manager.get_order_product_error(product)
+	if not product_error.is_empty():
+		return product_error
 
 	game_manager.complete_order()
 	player.clear_finished_product()
