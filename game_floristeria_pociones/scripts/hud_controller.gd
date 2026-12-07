@@ -90,6 +90,27 @@ func _new_label(parent: VBoxContainer, color: Color) -> Label:
 	return label
 
 
+func _get_order_tag_labels(tags: PackedStringArray) -> PackedStringArray:
+	var labels: PackedStringArray = []
+	for tag in tags:
+		match tag:
+			"floral":
+				labels.append("floral")
+			"calm":
+				labels.append("calmante")
+			"scent":
+				labels.append("aromático")
+			"container":
+				labels.append("frasco")
+			"romantic":
+				labels.append("romántico")
+			"decorative":
+				labels.append("decorativo")
+			_:
+				labels.append(tag)
+	return labels
+
+
 func _layout_ui() -> void:
 	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
@@ -136,10 +157,10 @@ func _refresh() -> void:
 	var tags: PackedStringArray = order.get("required_tags", PackedStringArray())
 	var kind_label: String = "ramo" if order.get("required_kind", "bouquet") == "bouquet" \
 		else "perfume"
-	order_label.text = "PEDIDO · %s · %s\nBusca %s · %d ingredientes · %d monedas" % [
+	order_label.text = "PEDIDO · %s · %s\nBusca %s · mínimo %d · máx. 3 ingredientes · %d monedas" % [
 		kind_label,
 		order.get("prompt_text", "Sin pedido"),
-		", ".join(tags),
+		", ".join(_get_order_tag_labels(tags)),
 		int(order.get("required_count", 0)),
 		int(order.get("reward", 0))
 	]
@@ -159,12 +180,12 @@ func _refresh() -> void:
 		var ingredient_names: PackedStringArray = []
 		for ingredient in game_manager.carried_ingredients:
 			ingredient_names.append(ingredient.display_name)
-		hand_label.text = "Mano %d/3 · %s" % [
+		hand_label.text = "Mano: %d/3 ingredientes · %s" % [
 			ingredient_names.size(), " + ".join(ingredient_names)
 		]
 
 	var workbench: Workbench = get_tree().get_first_node_in_group("workbench") as Workbench
-	var table_summary: String = "Vacía (0/3)"
+	var table_summary: String = "Vacía (0/3 ingredientes)"
 	if workbench != null:
 		table_summary = workbench.get_contents_summary()
 	table_label.text = "Mesa · %s" % table_summary
