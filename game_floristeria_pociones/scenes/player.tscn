@@ -1,0 +1,51 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://game_floristeria_pociones/scripts/player_controller.gd" id="1_player"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
+radius = 0.36
+height = 1.55
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_player"]
+radius = 0.34
+height = 1.5
+
+[sub_resource type="StandardMaterial3D" id="Material_player"]
+albedo_color = Color(0.83, 0.53, 0.37, 1)
+roughness = 0.82
+
+[node name="Player" type="CharacterBody3D"]
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.82, 0)
+shape = SubResource("CapsuleShape_player")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+position = Vector3(0, 0.82, 0)
+
+[node name="BodyMesh" type="MeshInstance3D" parent="VisualRoot"]
+mesh = SubResource("CapsuleMesh_player")
+material_override = SubResource("Material_player")
+
+[node name="Apron" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, -0.12, -0.04)
+scale = Vector3(0.82, 0.62, 0.82)
+mesh = SubResource("CapsuleMesh_player")
+material_override = SubResource("Material_player")
+
+[node name="HandAnchor" type="Node3D" parent="."]
+position = Vector3(0.48, 1.12, -0.48)
+
+[node name="InteractionRay" type="RayCast3D" parent="."]
+position = Vector3(0, 1.05, 0)
+target_position = Vector3(0, 0, -2.7)
+collision_mask = 2
+collide_with_areas = true
+collide_with_bodies = false
+
+[node name="CameraRig" type="Node3D" parent="."]
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+current = true
+fov = 48.0
