@@ -1,0 +1,39 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://game_floristeria_pociones/scripts/trash_bin.gd" id="1_trash"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape_bin"]
+height = 1.5
+radius = 0.65
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bin"]
+height = 0.9
+top_radius = 0.4
+bottom_radius = 0.52
+
+[sub_resource type="StandardMaterial3D" id="Material_bin"]
+albedo_color = Color(0.32, 0.48, 0.39, 1)
+roughness = 0.72
+
+[node name="TrashBin" type="Area3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_trash")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.75, 0)
+shape = SubResource("CylinderShape_bin")
+
+[node name="BinMesh" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.45, 0)
+mesh = SubResource("CylinderMesh_bin")
+material_override = SubResource("Material_bin")
+
+[node name="BinLabel" type="Label3D" parent="."]
+position = Vector3(0, 1.15, 0)
+pixel_size = 0.0045
+fixed_size = true
+font_size = 26
+outline_size = 2
+text = "Papelera"
+horizontal_alignment = 1
