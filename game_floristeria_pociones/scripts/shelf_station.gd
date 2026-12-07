@@ -20,6 +20,9 @@ func _ready() -> void:
 func interact(player: PlayerController) -> String:
 	if ingredient == null:
 		return "Este estante todavía no tiene ingrediente."
+	var block_reason := player.get_ingredient_pickup_block_reason()
+	if not block_reason.is_empty():
+		return block_reason
 	if player.receive_ingredient(ingredient):
 		return "Recogiste %s." % ingredient.display_name
-	return "No tienes espacio para otro ingrediente."
+	return "No se pudo recoger %s." % ingredient.display_name
