@@ -53,10 +53,11 @@ material_override = SubResource("Material_wood")
 position = Vector3(0, 1.12, 0)
 
 [node name="StateLabel" type="Label3D" parent="."]
-position = Vector3(0, 1.85, 0)
-pixel_size = 0.0045
-fixed_size = true
-font_size = 20
-outline_size = 1
+position = Vector3(0, 1.48, 0)
+scale = Vector3(1, 1, 1)
+pixel_size = 0.0035
+fixed_size = false
+font_size = 30
+outline_size = 2
 text = "Mesa de trabajo"
 horizontal_alignment = 1
