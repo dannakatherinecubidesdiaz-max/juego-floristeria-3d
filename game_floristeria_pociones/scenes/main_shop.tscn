@@ -1,0 +1,142 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://game_floristeria_pociones/scripts/game_manager.gd" id="1_manager"]
+[ext_resource type="PackedScene" path="res://game_floristeria_pociones/scenes/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://game_floristeria_pociones/scenes/shelf_station.tscn" id="3_shelf"]
+[ext_resource type="PackedScene" path="res://game_floristeria_pociones/scenes/workbench.tscn" id="4_workbench"]
+[ext_resource type="PackedScene" path="res://game_floristeria_pociones/scenes/counter_customer.tscn" id="5_customer"]
+[ext_resource type="PackedScene" path="res://game_floristeria_pociones/scenes/trash_bin.tscn" id="6_trash"]
+[ext_resource type="PackedScene" path="res://game_floristeria_pociones/scenes/hud.tscn" id="7_hud"]
+[ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/rosa.tres" id="rose"]
+[ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/lavanda.tres" id="lavender"]
+[ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/menta.tres" id="mint"]
+[ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/lazo_dorado.tres" id="ribbon"]
+[ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/frasco_cristal.tres" id="bottle"]
+
+[sub_resource type="Environment" id="Environment_shop"]
+background_mode = 1
+background_color = Color(0.72, 0.78, 0.82, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.84, 0.69, 1)
+ambient_light_energy = 0.78
+tonemap_mode = 3
+glow_enabled = false
+glow_intensity = 0.08
+ssao_enabled = false
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(18, 0.3, 14)
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+size = Vector3(18, 0.3, 14)
+
+[sub_resource type="StandardMaterial3D" id="FloorMaterial"]
+albedo_color = Color(0.77, 0.65, 0.52, 1)
+roughness = 0.9
+
+[sub_resource type="BoxShape3D" id="BackWallShape"]
+size = Vector3(18, 3.2, 0.3)
+
+[sub_resource type="BoxMesh" id="BackWallMesh"]
+size = Vector3(18, 3.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="SideWallShape"]
+size = Vector3(0.3, 3.2, 14)
+
+[sub_resource type="BoxMesh" id="SideWallMesh"]
+size = Vector3(0.3, 3.2, 14)
+
+[sub_resource type="StandardMaterial3D" id="WallMaterial"]
+albedo_color = Color(0.91, 0.84, 0.73, 1)
+roughness = 0.92
+
+[node name="MainShop" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_shop")
+
+[node name="WarmSun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -32, 0)
+light_color = Color(1, 0.82, 0.64, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="GameManager" type="Node" parent="."]
+script = ExtResource("1_manager")
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="World"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Floor"]
+position = Vector3(0, -0.15, 0)
+shape = SubResource("FloorShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/Floor"]
+position = Vector3(0, -0.15, 0)
+mesh = SubResource("FloorMesh")
+material_override = SubResource("FloorMaterial")
+
+[node name="BackWall" type="StaticBody3D" parent="World"]
+position = Vector3(0, 1.6, -7.0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/BackWall"]
+shape = SubResource("BackWallShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/BackWall"]
+mesh = SubResource("BackWallMesh")
+material_override = SubResource("WallMaterial")
+
+[node name="LeftWall" type="StaticBody3D" parent="World"]
+position = Vector3(-9.0, 1.6, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/LeftWall"]
+shape = SubResource("SideWallShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/LeftWall"]
+mesh = SubResource("SideWallMesh")
+material_override = SubResource("WallMaterial")
+
+[node name="RightWall" type="StaticBody3D" parent="World"]
+position = Vector3(9.0, 1.6, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/RightWall"]
+shape = SubResource("SideWallShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/RightWall"]
+mesh = SubResource("SideWallMesh")
+material_override = SubResource("WallMaterial")
+
+[node name="Player" parent="World" instance=ExtResource("2_player")]
+position = Vector3(0, 0, 3.5)
+
+[node name="RoseShelf" parent="World" instance=ExtResource("3_shelf")]
+position = Vector3(-6.3, 0, -4.5)
+ingredient = ExtResource("rose")
+
+[node name="LavenderShelf" parent="World" instance=ExtResource("3_shelf")]
+position = Vector3(-3.8, 0, -4.5)
+ingredient = ExtResource("lavender")
+
+[node name="MintShelf" parent="World" instance=ExtResource("3_shelf")]
+position = Vector3(-1.3, 0, -4.5)
+ingredient = ExtResource("mint")
+
+[node name="RibbonShelf" parent="World" instance=ExtResource("3_shelf")]
+position = Vector3(1.2, 0, -4.5)
+ingredient = ExtResource("ribbon")
+
+[node name="BottleShelf" parent="World" instance=ExtResource("3_shelf")]
+position = Vector3(3.7, 0, -4.5)
+ingredient = ExtResource("bottle")
+
+[node name="Workbench" parent="World" instance=ExtResource("4_workbench")]
+position = Vector3(-0.2, 0, -1.3)
+
+[node name="CounterCustomer" parent="World" instance=ExtResource("5_customer")]
+position = Vector3(6.0, 0, -1.8)
+
+[node name="TrashBin" parent="World" instance=ExtResource("6_trash")]
+position = Vector3(-5.4, 0, -1.4)
+
+[node name="HUD" parent="." instance=ExtResource("7_hud")]
