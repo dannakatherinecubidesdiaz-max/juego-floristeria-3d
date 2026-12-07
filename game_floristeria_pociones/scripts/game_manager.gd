@@ -3,6 +3,8 @@ class_name GameManager
 
 signal state_changed
 
+const MAX_CARRIED_INGREDIENTS: int = 3
+
 var coins: int = 20
 var carried_ingredients: Array[IngredientData] = []
 var finished_product: Dictionary = {}
@@ -44,17 +46,81 @@ func add_ingredient(ingredient: IngredientData) -> bool:
 	if ingredient == null:
 		set_status("No se pudo recoger ese ingrediente.")
 		return false
-	if not finished_product.is_empty():
-		set_status("Primero entrega o guarda el producto terminado.")
-		return false
-	if carried_ingredients.size() >= 3:
-		set_status("Llevas las manos llenas. La mesa admite hasta tres ingredientes.")
+	var block_reason := get_ingredient_pickup_block_reason()
+	if not block_reason.is_empty():
+		set_status(block_reason)
 		return false
 
 	carried_ingredients.append(ingredient)
 	set_status("Guardaste %s en la mano." % ingredient.display_name)
 	state_changed.emit()
 	return true
+
+
+func get_ingredient_pickup_block_reason() -> String:
+	if not finished_product.is_empty():
+		return "Llevas un producto terminado; entrégalo al cliente o usa la papelera antes de recoger ingredientes."
+	if carried_ingredients.size() >= MAX_CARRIED_INGREDIENTS:
+		return "Llevas 3 ingredientes; deposítalos en la mesa o despeja la mano con la papelera."
+	return ""
+
+
+func get_order_product_error(product: Dictionary) -> String:
+	if current_order.is_empty():
+		return "No hay un pedido activo."
+
+	var required_kind: String = str(current_order.get("required_kind", ""))
+	var product_tags: Array = product.get("tags", [])
+	var required_tags: PackedStringArray = current_order.get(
+		"required_tags", PackedStringArray()
+	)
+	var missing_tags: PackedStringArray = []
+	var missing_ingredients: PackedStringArray = []
+	for required_tag in required_tags:
+		if not product_tags.has(required_tag):
+			missing_tags.append(required_tag)
+			var ingredient_hint := _get_required_ingredient_hint(required_tag)
+			if not missing_ingredients.has(ingredient_hint):
+				missing_ingredients.append(ingredient_hint)
+
+	var ingredient_count: int = int(product.get("ingredient_count", 0))
+	var required_count: int = int(current_order.get("required_count", 1))
+	if not missing_tags.is_empty():
+		var error := "Faltan las etiquetas: %s." % ", ".join(missing_tags)
+		if not missing_ingredients.is_empty():
+			error += " Añade %s." % " y ".join(missing_ingredients)
+		if ingredient_count < required_count:
+			error += " Llevas %d de %d ingredientes como mínimo." % [
+				ingredient_count, required_count
+			]
+		return error
+
+	var product_kind: String = str(product.get("kind", ""))
+	if product_kind != required_kind:
+		if required_kind == "bouquet":
+			return "El pedido requiere un ramo; quita el frasco o vacía la mesa y empieza de nuevo."
+		return "El pedido requiere un perfume; añade un Frasco de cristal a la mezcla."
+	if ingredient_count < required_count:
+		return "Faltan ingredientes: llevas %d de %d como mínimo." % [
+			ingredient_count, required_count
+		]
+	return ""
+
+
+func _get_required_ingredient_hint(tag: String) -> String:
+	match tag:
+		"container":
+			return "Frasco de cristal"
+		"calm", "scent":
+			return "Lavanda o Menta"
+		"floral":
+			return "Rosa o Lavanda"
+		"romantic":
+			return "Rosa o Lazo dorado"
+		"decorative":
+			return "Lazo dorado"
+		_:
+			return "un ingrediente con etiqueta «%s»" % tag
 
 
 func take_ingredients(max_count: int) -> Array[IngredientData]:
