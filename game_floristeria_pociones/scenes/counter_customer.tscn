@@ -1,0 +1,62 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://game_floristeria_pociones/scripts/counter_customer.gd" id="1_customer"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_counter"]
+size = Vector3(1.7, 2.1, 1.5)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_customer"]
+radius = 0.42
+height = 1.65
+
+[sub_resource type="SphereMesh" id="SphereMesh_head"]
+radius = 0.3
+height = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_counter"]
+size = Vector3(1.7, 0.22, 0.85)
+
+[sub_resource type="StandardMaterial3D" id="Material_customer"]
+albedo_color = Color(0.73, 0.48, 0.4, 1)
+roughness = 0.84
+
+[sub_resource type="StandardMaterial3D" id="Material_counter"]
+albedo_color = Color(0.49, 0.31, 0.22, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="Material_hair"]
+albedo_color = Color(0.28, 0.17, 0.13, 1)
+roughness = 0.9
+
+[node name="CounterCustomer" type="Area3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_customer")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.0, 0)
+shape = SubResource("BoxShape_counter")
+
+[node name="CounterTop" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.9, 0.5)
+mesh = SubResource("BoxMesh_counter")
+material_override = SubResource("Material_counter")
+
+[node name="CustomerBody" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.95, -0.2)
+mesh = SubResource("CapsuleMesh_customer")
+material_override = SubResource("Material_customer")
+
+[node name="CustomerHead" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.92, -0.2)
+mesh = SubResource("SphereMesh_head")
+material_override = SubResource("Material_hair")
+
+[node name="OrderLabel" type="Label3D" parent="."]
+position = Vector3(0, 2.65, -0.2)
+pixel_size = 0.0045
+fixed_size = true
+font_size = 26
+outline_size = 2
+text = "¡Hola!"
+horizontal_alignment = 1
