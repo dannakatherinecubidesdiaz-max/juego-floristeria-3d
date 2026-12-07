@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game_floristeria_pociones/scripts/ingredient_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"rosa"
+display_name = "Rosa"
+category = "flower"
+tags = PackedStringArray("floral", "romantic")
+color = Color(0.91, 0.31, 0.43, 1)
