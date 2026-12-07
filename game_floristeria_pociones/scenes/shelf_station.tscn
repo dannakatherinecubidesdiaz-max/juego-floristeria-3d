@@ -1,0 +1,44 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://game_floristeria_pociones/scripts/shelf_station.gd" id="1_shelf"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_shelf"]
+size = Vector3(1.55, 1.9, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_shelf"]
+size = Vector3(1.35, 1.25, 0.72)
+
+[sub_resource type="StandardMaterial3D" id="Material_wood"]
+albedo_color = Color(0.43, 0.27, 0.19, 1)
+roughness = 0.84
+
+[sub_resource type="SphereMesh" id="SphereMesh_preview"]
+radius = 0.25
+height = 0.5
+
+[node name="ShelfStation" type="Area3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_shelf")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("BoxShape_shelf")
+
+[node name="ShelfBody" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.66, 0)
+mesh = SubResource("BoxMesh_shelf")
+material_override = SubResource("Material_wood")
+
+[node name="PreviewItemMesh" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.48, -0.02)
+mesh = SubResource("SphereMesh_preview")
+
+[node name="NameLabel" type="Label3D" parent="."]
+position = Vector3(0, 2.0, 0)
+pixel_size = 0.0045
+fixed_size = true
+font_size = 30
+outline_size = 2
+text = "Ingrediente"
+horizontal_alignment = 1
