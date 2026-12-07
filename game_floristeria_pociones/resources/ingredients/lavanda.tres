@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game_floristeria_pociones/scripts/ingredient_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"lavanda"
+display_name = "Lavanda"
+category = "flower"
+tags = PackedStringArray("floral", "calm", "scent")
+color = Color(0.63, 0.48, 0.83, 1)
