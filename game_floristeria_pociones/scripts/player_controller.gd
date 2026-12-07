@@ -3,7 +3,6 @@ class_name PlayerController
 
 const MOVE_SPEED: float = 4.2
 const ACCELERATION: float = 18.0
-const MAX_HAND_ITEMS: int = 3
 
 @onready var interaction_ray: RayCast3D = $InteractionRay
 @onready var camera_rig: Node3D = $CameraRig
@@ -52,9 +51,13 @@ func _physics_process(delta: float) -> void:
 
 
 func can_receive_ingredient() -> bool:
-	return game_manager != null \
-		and game_manager.finished_product.is_empty() \
-		and game_manager.carried_ingredients.size() < MAX_HAND_ITEMS
+	return get_ingredient_pickup_block_reason().is_empty()
+
+
+func get_ingredient_pickup_block_reason() -> String:
+	if game_manager == null:
+		return "No se pudo acceder al inventario."
+	return game_manager.get_ingredient_pickup_block_reason()
 
 
 func receive_ingredient(ingredient: IngredientData) -> bool:
@@ -158,14 +161,15 @@ func _add_hand_label(label_text: String) -> void:
 	var hand_label := Label3D.new()
 	hand_label.text = label_text
 	hand_label.position = Vector3(0.0, 0.34, 0.0)
-	hand_label.pixel_size = 0.0045
-	hand_label.font_size = 20
-	hand_label.outline_size = 1
+	hand_label.scale = Vector3.ONE
+	hand_label.pixel_size = 0.0035
+	hand_label.font_size = 30
+	hand_label.outline_size = 2
 	hand_label.outline_modulate = Color(0.12, 0.08, 0.07, 0.95)
 	hand_label.modulate = Color(1.0, 0.95, 0.84, 1.0)
 	hand_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hand_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	hand_label.fixed_size = true
+	hand_label.fixed_size = false
 	hand_anchor.add_child(hand_label)
 
 
