@@ -30,10 +30,11 @@ mesh = SubResource("CylinderMesh_bin")
 material_override = SubResource("Material_bin")
 
 [node name="BinLabel" type="Label3D" parent="."]
-position = Vector3(0, 1.15, 0)
-pixel_size = 0.0045
-fixed_size = true
-font_size = 20
-outline_size = 1
+position = Vector3(0, 1.35, 0)
+scale = Vector3(1, 1, 1)
+pixel_size = 0.0035
+fixed_size = false
+font_size = 30
+outline_size = 2
 text = "Papelera"
 horizontal_alignment = 1
