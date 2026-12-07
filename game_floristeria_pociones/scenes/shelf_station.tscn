@@ -36,9 +36,10 @@ mesh = SubResource("SphereMesh_preview")
 
 [node name="NameLabel" type="Label3D" parent="."]
 position = Vector3(0, 2.0, 0)
-pixel_size = 0.0045
-fixed_size = true
-font_size = 22
-outline_size = 1
+scale = Vector3(1, 1, 1)
+pixel_size = 0.0035
+fixed_size = false
+font_size = 30
+outline_size = 2
 text = "Ingrediente"
 horizontal_alignment = 1
