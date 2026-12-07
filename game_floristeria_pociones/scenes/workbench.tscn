@@ -1,0 +1,62 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://game_floristeria_pociones/scripts/workbench.gd" id="1_workbench"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_workbench"]
+size = Vector3(2.6, 1.9, 1.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_top"]
+size = Vector3(2.5, 0.16, 1.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_leg"]
+size = Vector3(0.16, 0.82, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="Material_wood"]
+albedo_color = Color(0.53, 0.34, 0.23, 1)
+roughness = 0.8
+
+[node name="Workbench" type="Area3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_workbench")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("BoxShape_workbench")
+
+[node name="TableTop" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.88, 0)
+mesh = SubResource("BoxMesh_top")
+material_override = SubResource("Material_wood")
+
+[node name="LegFrontLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-1.05, 0.42, 0.6)
+mesh = SubResource("BoxMesh_leg")
+material_override = SubResource("Material_wood")
+
+[node name="LegFrontRight" type="MeshInstance3D" parent="."]
+position = Vector3(1.05, 0.42, 0.6)
+mesh = SubResource("BoxMesh_leg")
+material_override = SubResource("Material_wood")
+
+[node name="LegBackLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-1.05, 0.42, -0.6)
+mesh = SubResource("BoxMesh_leg")
+material_override = SubResource("Material_wood")
+
+[node name="LegBackRight" type="MeshInstance3D" parent="."]
+position = Vector3(1.05, 0.42, -0.6)
+mesh = SubResource("BoxMesh_leg")
+material_override = SubResource("Material_wood")
+
+[node name="SlotAnchor" type="Node3D" parent="."]
+position = Vector3(0, 1.12, 0)
+
+[node name="StateLabel" type="Label3D" parent="."]
+position = Vector3(0, 1.85, 0)
+pixel_size = 0.0045
+fixed_size = true
+font_size = 28
+outline_size = 2
+text = "Mesa de trabajo"
+horizontal_alignment = 1
