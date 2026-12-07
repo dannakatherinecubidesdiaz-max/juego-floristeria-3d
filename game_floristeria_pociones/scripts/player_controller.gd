@@ -158,9 +158,9 @@ func _add_hand_label(label_text: String) -> void:
 	var hand_label := Label3D.new()
 	hand_label.text = label_text
 	hand_label.position = Vector3(0.0, 0.34, 0.0)
-	hand_label.pixel_size = 0.0042
-	hand_label.font_size = 24
-	hand_label.outline_size = 2
+	hand_label.pixel_size = 0.0045
+	hand_label.font_size = 20
+	hand_label.outline_size = 1
 	hand_label.outline_modulate = Color(0.12, 0.08, 0.07, 0.95)
 	hand_label.modulate = Color(1.0, 0.95, 0.84, 1.0)
 	hand_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
