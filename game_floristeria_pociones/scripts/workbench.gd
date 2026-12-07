@@ -8,50 +8,56 @@ const MAX_INGREDIENTS: int = 3
 
 var stored_ingredients: Array[IngredientData] = []
 var finished_product: Dictionary = {}
+var game_manager: GameManager
 
 
 func _ready() -> void:
 	add_to_group("interactable")
 	add_to_group("workbench")
+	game_manager = get_tree().get_first_node_in_group("game_manager") as GameManager
 	_refresh_station()
 
 
 func interact(player: PlayerController) -> String:
 	if not finished_product.is_empty():
+		if player.get_carried_ingredient_count() > 0:
+			return "La mesa ya tiene un producto terminado. Entrega el producto o despeja tus manos con la papelera antes de recogerlo."
+		if player.has_finished_product():
+			return "Ya llevas otro producto terminado. Entrégalo o usa la papelera antes de recoger el de la mesa."
 		if player.receive_product(finished_product):
 			var product_name: String = str(finished_product.get("display_name", "producto"))
 			finished_product.clear()
 			_refresh_station()
 			return "Guardaste %s en la mano." % product_name
-		return "Libera tus manos antes de recoger el producto."
+		return "No se pudo recoger el producto de la mesa."
 
 	if player.has_finished_product():
-		return "Ya llevas un producto terminado."
+		return "Ya llevas un producto terminado. Entrégalo al cliente o usa la papelera antes de seguir preparando."
 
 	var carried_count: int = player.get_carried_ingredient_count()
 	if carried_count > 0:
 		var free_slots := MAX_INGREDIENTS - stored_ingredients.size()
 		if free_slots <= 0:
-			return "La mesa está llena; combina o retira lo que hay primero."
+			return _get_recipe_feedback()
 		var transfer_count: int = mini(carried_count, free_slots)
 		var transferred: Array[IngredientData] = player.transfer_ingredients(transfer_count)
+		if transferred.is_empty():
+			return "No se pudieron depositar los ingredientes en la mesa."
 		stored_ingredients.append_array(transferred)
 		_refresh_station()
-		if stored_ingredients.size() >= 2 and player.get_carried_ingredient_count() == 0:
+		if stored_ingredients.size() == MAX_INGREDIENTS and _can_craft_product():
+			if player.get_carried_ingredient_count() > 0:
+				return "La receta ya cumple el pedido, pero aún llevas ingredientes. Despeja la mano con la papelera y vuelve a interactuar para terminarla."
 			_craft_product()
 			return "¡Preparaste %s! Vuelve a interactuar para recogerlo." \
 				% finished_product.get("display_name", "tu producto")
-		if player.get_carried_ingredient_count() > 0:
-			return "La mesa tiene %d/%d. Aún llevas ingredientes; despeja tu mano para combinar." \
-				% [stored_ingredients.size(), MAX_INGREDIENTS]
-		return "Dejaste %s en la mesa. Añade otro ingrediente para crear algo." \
-			% transferred[0].display_name
+		return _get_recipe_feedback()
 
-	if stored_ingredients.size() >= 2:
+	if _can_craft_product():
 		_craft_product()
 		return "¡Preparaste %s! Vuelve a interactuar para recogerlo." \
 			% finished_product.get("display_name", "tu producto")
-	return "La mesa necesita al menos dos ingredientes."
+	return _get_recipe_feedback()
 
 
 func has_contents() -> bool:
@@ -68,11 +74,13 @@ func get_contents_summary() -> String:
 			return "Listo: %s" % product_name
 		return "Listo: %s (%s)" % [product_name, " + ".join(product_ingredients)]
 	if stored_ingredients.is_empty():
-		return "Vacía (0/%d)" % MAX_INGREDIENTS
+		return "Vacía (0/%d ingredientes)" % MAX_INGREDIENTS
 	var names: PackedStringArray = []
 	for ingredient in stored_ingredients:
 		names.append(ingredient.display_name)
-	return "%d/%d: %s" % [stored_ingredients.size(), MAX_INGREDIENTS, " + ".join(names)]
+	return "%d/%d ingredientes: %s" % [
+		stored_ingredients.size(), MAX_INGREDIENTS, " + ".join(names)
+	]
 
 
 func clear_contents() -> bool:
@@ -83,10 +91,30 @@ func clear_contents() -> bool:
 	return had_contents
 
 
-func _craft_product() -> void:
-	if stored_ingredients.size() < 2:
-		return
+func _can_craft_product() -> bool:
+	return stored_ingredients.size() >= 2 \
+		and game_manager != null \
+		and game_manager.get_order_product_error(_build_product()).is_empty()
 
+
+func _get_recipe_feedback() -> String:
+	if stored_ingredients.is_empty():
+		return "La mesa está vacía. Recoge ingredientes de los estantes y deposítalos aquí."
+	if game_manager == null:
+		return "No se pudo consultar el pedido; no se fabricó el producto."
+
+	var product_error := game_manager.get_order_product_error(_build_product())
+	if _can_craft_product():
+		return "La receta cumple el pedido (%d/%d ingredientes). Interactúa de nuevo para confirmar o añade otro ingrediente (máximo %d)." \
+			% [stored_ingredients.size(), MAX_INGREDIENTS, MAX_INGREDIENTS]
+	if stored_ingredients.size() < MAX_INGREDIENTS:
+		return "%s La mesa tiene %d/%d ingredientes; añade los ingredientes indicados o continúa la mezcla." \
+			% [product_error, stored_ingredients.size(), MAX_INGREDIENTS]
+	return "%s La mesa está llena (%d/%d); vacíala en la papelera para empezar de nuevo." \
+		% [product_error, MAX_INGREDIENTS, MAX_INGREDIENTS]
+
+
+func _build_product() -> Dictionary:
 	var product_tags: Array[String] = []
 	var ingredient_names: PackedStringArray = []
 	var mixed_color := Color(0.0, 0.0, 0.0, 0.0)
@@ -106,7 +134,7 @@ func _craft_product() -> void:
 	mixed_color.a = 1.0
 
 	var product_kind := "potion" if is_potion else "bouquet"
-	finished_product = {
+	return {
 		"display_name": "Perfume artesanal" if is_potion else "Ramo personalizado",
 		"kind": product_kind,
 		"tags": product_tags,
@@ -114,6 +142,12 @@ func _craft_product() -> void:
 		"ingredients": ingredient_names,
 		"color": mixed_color
 	}
+
+
+func _craft_product() -> void:
+	if not _can_craft_product():
+		return
+	finished_product = _build_product()
 	stored_ingredients.clear()
 	_refresh_station()
 
@@ -162,7 +196,7 @@ func _refresh_station() -> void:
 		return
 
 	if stored_ingredients.is_empty():
-		state_label.text = "Mesa de trabajo\n0 / %d" % MAX_INGREDIENTS
+		state_label.text = "Mesa de trabajo\n0/%d ingredientes" % MAX_INGREDIENTS
 		return
 
 	for index in range(stored_ingredients.size()):
