@@ -1,17 +1,17 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene format=3 uid="uid://c25m542a8fhbq"]
 
-[ext_resource type="Script" path="res://game_floristeria_pociones/scripts/game_manager.gd" id="1_manager"]
+[ext_resource type="Script" uid="uid://cvws6a5hmnuey" path="res://game_floristeria_pociones/scripts/game_manager.gd" id="1_manager"]
 [ext_resource type="PackedScene" path="res://game_floristeria_pociones/scenes/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://game_floristeria_pociones/scenes/shelf_station.tscn" id="3_shelf"]
 [ext_resource type="PackedScene" path="res://game_floristeria_pociones/scenes/workbench.tscn" id="4_workbench"]
 [ext_resource type="PackedScene" path="res://game_floristeria_pociones/scenes/counter_customer.tscn" id="5_customer"]
 [ext_resource type="PackedScene" path="res://game_floristeria_pociones/scenes/trash_bin.tscn" id="6_trash"]
 [ext_resource type="PackedScene" path="res://game_floristeria_pociones/scenes/hud.tscn" id="7_hud"]
-[ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/rosa.tres" id="rose"]
+[ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/frasco_cristal.tres" id="bottle"]
 [ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/lavanda.tres" id="lavender"]
 [ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/menta.tres" id="mint"]
 [ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/lazo_dorado.tres" id="ribbon"]
-[ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/frasco_cristal.tres" id="bottle"]
+[ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/rosa.tres" id="rose"]
 
 [sub_resource type="Environment" id="Environment_shop"]
 background_mode = 1
@@ -20,22 +20,26 @@ ambient_light_source = 2
 ambient_light_color = Color(1, 0.9, 0.8, 1)
 ambient_light_energy = 0.62
 tonemap_mode = 3
-glow_enabled = false
+ssao_radius = 1.2
+ssao_intensity = 0.65
 glow_intensity = 0.08
-ssao_enabled = false
 
 [sub_resource type="BoxShape3D" id="FloorShape"]
 size = Vector3(18, 0.3, 14)
 
+[sub_resource type="StandardMaterial3D" id="FloorMaterial"]
+albedo_color = Color(0.58, 0.43, 0.32, 1)
+roughness = 0.9
+
 [sub_resource type="BoxMesh" id="FloorMesh"]
 size = Vector3(18, 0.3, 14)
 
-[sub_resource type="StandardMaterial3D" id="FloorMaterial"]
-albedo_color = Color(0.68, 0.55, 0.43, 1)
-roughness = 0.9
-
 [sub_resource type="BoxShape3D" id="BackWallShape"]
 size = Vector3(18, 3.2, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="WallMaterial"]
+albedo_color = Color(0.74, 0.65, 0.53, 1)
+roughness = 0.92
 
 [sub_resource type="BoxMesh" id="BackWallMesh"]
 size = Vector3(18, 3.2, 0.3)
@@ -46,97 +50,189 @@ size = Vector3(0.3, 3.2, 14)
 [sub_resource type="BoxMesh" id="SideWallMesh"]
 size = Vector3(0.3, 3.2, 14)
 
-[sub_resource type="StandardMaterial3D" id="WallMaterial"]
-albedo_color = Color(0.83, 0.76, 0.66, 1)
-roughness = 0.92
+; Keep the front collision full-height while lowering its visible facade for the camera.
+[sub_resource type="BoxShape3D" id="FrontWallShape"]
+size = Vector3(8, 3.2, 0.3)
 
-[node name="MainShop" type="Node3D"]
+[sub_resource type="BoxMesh" id="FrontWallMesh"]
+size = Vector3(8, 1.35, 0.3)
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[sub_resource type="BoxShape3D" id="DoorShape"]
+size = Vector3(2, 2.7, 0.18)
+
+[sub_resource type="BoxMesh" id="DoorMesh"]
+size = Vector3(1.9, 2.7, 0.12)
+
+[sub_resource type="BoxShape3D" id="DoorHeaderShape"]
+size = Vector3(2, 0.5, 0.3)
+
+[sub_resource type="BoxMesh" id="DoorHeaderMesh"]
+size = Vector3(2, 0.5, 0.3)
+
+[sub_resource type="BoxMesh" id="DoorFrameMesh"]
+size = Vector3(0.18, 3.2, 0.3)
+
+[sub_resource type="SphereMesh" id="DoorHandleMesh"]
+radius = 0.07
+height = 0.14
+
+[sub_resource type="StandardMaterial3D" id="DoorMaterial"]
+albedo_color = Color(0.36, 0.2, 0.13, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="DoorFrameMaterial"]
+albedo_color = Color(0.57, 0.34, 0.2, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="DoorHandleMaterial"]
+albedo_color = Color(0.88, 0.67, 0.32, 1)
+metallic = 0.35
+roughness = 0.4
+
+[node name="MainShop" type="Node3D" unique_id=1474344527]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=716435158]
 environment = SubResource("Environment_shop")
 
-[node name="WarmSun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-48, -32, 0)
+[node name="WarmSun" type="DirectionalLight3D" parent="." unique_id=95609840]
+transform = Transform3D(0.8480481, 0.3938068, -0.35458517, 0, 0.66913056, 0.74314487, 0.52991927, -0.63022256, 0.5674549, 0, 0, 0)
 light_color = Color(1, 0.88, 0.74, 1)
 light_energy = 1.3
 shadow_enabled = true
 
-[node name="GameManager" type="Node" parent="."]
+[node name="GameManager" type="Node" parent="." unique_id=635085736]
 script = ExtResource("1_manager")
 
-[node name="World" type="Node3D" parent="."]
+[node name="World" type="Node3D" parent="." unique_id=430814264]
 
-[node name="Floor" type="StaticBody3D" parent="World"]
+[node name="Floor" type="StaticBody3D" parent="World" unique_id=1041632954]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Floor"]
-position = Vector3(0, -0.15, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Floor" unique_id=858299498]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
 shape = SubResource("FloorShape")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="World/Floor"]
-position = Vector3(0, -0.15, 0)
-mesh = SubResource("FloorMesh")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/Floor" unique_id=781194496]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
 material_override = SubResource("FloorMaterial")
+mesh = SubResource("FloorMesh")
 
-[node name="BackWall" type="StaticBody3D" parent="World"]
-position = Vector3(0, 1.6, -7.0)
+[node name="BackWall" type="StaticBody3D" parent="World" unique_id=473815416]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -7)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/BackWall"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/BackWall" unique_id=680990963]
 shape = SubResource("BackWallShape")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="World/BackWall"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/BackWall" unique_id=494896006]
+material_override = SubResource("WallMaterial")
 mesh = SubResource("BackWallMesh")
-material_override = SubResource("WallMaterial")
 
-[node name="LeftWall" type="StaticBody3D" parent="World"]
-position = Vector3(-9.0, 1.6, 0)
+[node name="LeftWall" type="StaticBody3D" parent="World" unique_id=618923066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.6, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/LeftWall"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/LeftWall" unique_id=98800694]
 shape = SubResource("SideWallShape")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="World/LeftWall"]
-mesh = SubResource("SideWallMesh")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/LeftWall" unique_id=584190333]
 material_override = SubResource("WallMaterial")
+mesh = SubResource("SideWallMesh")
 
-[node name="RightWall" type="StaticBody3D" parent="World"]
-position = Vector3(9.0, 1.6, 0)
+[node name="RightWall" type="StaticBody3D" parent="World" unique_id=1384037404]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.6, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/RightWall"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/RightWall" unique_id=1510567160]
 shape = SubResource("SideWallShape")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="World/RightWall"]
-mesh = SubResource("SideWallMesh")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/RightWall" unique_id=1142487789]
 material_override = SubResource("WallMaterial")
+mesh = SubResource("SideWallMesh")
 
-[node name="Player" parent="World" instance=ExtResource("2_player")]
-position = Vector3(0, 0, 3.5)
+[node name="FrontLeftWall" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.6, 7)
 
-[node name="RoseShelf" parent="World" instance=ExtResource("3_shelf")]
-position = Vector3(-6.3, 0, -4.5)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/FrontLeftWall"]
+shape = SubResource("FrontWallShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/FrontLeftWall"]
+position = Vector3(0, -0.925, 0)
+material_override = SubResource("WallMaterial")
+mesh = SubResource("FrontWallMesh")
+
+[node name="FrontRightWall" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.6, 7)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/FrontRightWall"]
+shape = SubResource("FrontWallShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/FrontRightWall"]
+position = Vector3(0, -0.925, 0)
+material_override = SubResource("WallMaterial")
+mesh = SubResource("FrontWallMesh")
+
+[node name="DoorHeader" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.95, 7)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/DoorHeader"]
+shape = SubResource("DoorHeaderShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/DoorHeader"]
+material_override = SubResource("DoorFrameMaterial")
+mesh = SubResource("DoorHeaderMesh")
+
+[node name="EntryDoor" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 6.8)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/EntryDoor"]
+shape = SubResource("DoorShape")
+
+[node name="DoorPanel" type="MeshInstance3D" parent="World/EntryDoor"]
+material_override = SubResource("DoorMaterial")
+mesh = SubResource("DoorMesh")
+
+[node name="DoorHandle" type="MeshInstance3D" parent="World/EntryDoor"]
+position = Vector3(0.68, 0, 0.1)
+material_override = SubResource("DoorHandleMaterial")
+mesh = SubResource("DoorHandleMesh")
+
+[node name="DoorFrameLeft" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.6, 6.82)
+material_override = SubResource("DoorFrameMaterial")
+mesh = SubResource("DoorFrameMesh")
+
+[node name="DoorFrameRight" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.6, 6.82)
+material_override = SubResource("DoorFrameMaterial")
+mesh = SubResource("DoorFrameMesh")
+
+[node name="Player" parent="World" unique_id=220487581 instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.2)
+
+[node name="RoseShelf" parent="World" unique_id=1512324241 instance=ExtResource("3_shelf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0, -4.5)
 ingredient = ExtResource("rose")
 
-[node name="LavenderShelf" parent="World" instance=ExtResource("3_shelf")]
-position = Vector3(-3.8, 0, -4.5)
+[node name="LavenderShelf" parent="World" unique_id=910744525 instance=ExtResource("3_shelf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0, -4.5)
 ingredient = ExtResource("lavender")
 
-[node name="MintShelf" parent="World" instance=ExtResource("3_shelf")]
-position = Vector3(-1.3, 0, -4.5)
+[node name="MintShelf" parent="World" unique_id=1121212817 instance=ExtResource("3_shelf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0, -4.5)
 ingredient = ExtResource("mint")
 
-[node name="RibbonShelf" parent="World" instance=ExtResource("3_shelf")]
-position = Vector3(1.2, 0, -4.5)
+[node name="RibbonShelf" parent="World" unique_id=669270961 instance=ExtResource("3_shelf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, -4.5)
 ingredient = ExtResource("ribbon")
 
-[node name="BottleShelf" parent="World" instance=ExtResource("3_shelf")]
-position = Vector3(3.7, 0, -4.5)
+[node name="BottleShelf" parent="World" unique_id=1284498859 instance=ExtResource("3_shelf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 0, -4.5)
 ingredient = ExtResource("bottle")
 
-[node name="Workbench" parent="World" instance=ExtResource("4_workbench")]
-position = Vector3(-0.2, 0, -1.3)
+[node name="Workbench" parent="World" unique_id=1154083510 instance=ExtResource("4_workbench")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0, -1.5)
 
-[node name="CounterCustomer" parent="World" instance=ExtResource("5_customer")]
-position = Vector3(6.0, 0, -1.8)
+[node name="CounterCustomer" parent="World" unique_id=2084840035 instance=ExtResource("5_customer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
 
-[node name="TrashBin" parent="World" instance=ExtResource("6_trash")]
-position = Vector3(-5.4, 0, -1.4)
+[node name="TrashBin" parent="World" unique_id=733529345 instance=ExtResource("6_trash")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0, -1.4)
 
-[node name="HUD" parent="." instance=ExtResource("7_hud")]
+[node name="HUD" parent="." unique_id=353150521 instance=ExtResource("7_hud")]
