@@ -1,4 +1,4 @@
-extends CanvasLayer
+﻿extends CanvasLayer
 class_name HUDController
 
 var game_manager: GameManager
@@ -106,6 +106,12 @@ func _get_order_tag_labels(tags: PackedStringArray) -> PackedStringArray:
 				labels.append("romántico")
 			"decorative":
 				labels.append("decorativo")
+			"fresh":
+				labels.append("fresco")
+			"sweet":
+				labels.append("dulce")
+			"bright":
+				labels.append("brillante")
 			_:
 				labels.append(tag)
 	return labels
@@ -118,10 +124,10 @@ func _layout_ui() -> void:
 
 	_ui_scale = clampf(minf(viewport_size.x / 960.0, viewport_size.y / 600.0), 0.7, 1.0)
 	var margin: float = maxf(8.0, 12.0 * _ui_scale)
-	var panel_width: float = minf(370.0 * _ui_scale, viewport_size.x - margin * 2.0)
+	var panel_width: float = minf(390.0 * _ui_scale, viewport_size.x - margin * 2.0)
 	var status_height: float = 58.0 * _ui_scale
 	var panel_height: float = minf(
-		252.0 * _ui_scale,
+		292.0 * _ui_scale,
 		viewport_size.y - margin * 2.0 - status_height - margin
 	)
 	order_panel.offset_left = margin
@@ -129,7 +135,7 @@ func _layout_ui() -> void:
 	order_panel.offset_right = margin + panel_width
 	order_panel.offset_bottom = margin + panel_height
 
-	var status_width: float = minf(620.0 * _ui_scale, viewport_size.x - margin * 2.0)
+	var status_width: float = minf(700.0 * _ui_scale, viewport_size.x - margin * 2.0)
 	status_panel.offset_left = -status_width * 0.5
 	status_panel.offset_top = -margin - status_height
 	status_panel.offset_right = status_width * 0.5
@@ -157,14 +163,18 @@ func _refresh() -> void:
 	var tags: PackedStringArray = order.get("required_tags", PackedStringArray())
 	var kind_label: String = "ramo" if order.get("required_kind", "bouquet") == "bouquet" \
 		else "perfume"
-	order_label.text = "PEDIDO · %s · %s\nBusca %s · mínimo %d · máx. 3 ingredientes · %d monedas" % [
+	order_label.text = "Nivel %d/3  ·  Clientes: %d/%d  ·  Puntos: %d\nPEDIDO · %s · %s\nBusca %s · mín. %d · máx. 3 ingredientes · %d monedas" % [
+		game_manager.current_level,
+		game_manager.customers_served_in_level,
+		game_manager.get_clients_target_for_level(),
+		game_manager.points,
 		kind_label,
 		order.get("prompt_text", "Sin pedido"),
 		", ".join(_get_order_tag_labels(tags)),
 		int(order.get("required_count", 0)),
 		int(order.get("reward", 0))
 	]
-	coins_label.text = "Monedas: %d" % game_manager.coins
+	coins_label.text = "Dinero: %d monedas" % game_manager.coins
 
 	if not game_manager.finished_product.is_empty():
 		var product: Dictionary = game_manager.finished_product
