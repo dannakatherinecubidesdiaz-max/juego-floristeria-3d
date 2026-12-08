@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+﻿[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://game_floristeria_pociones/scripts/counter_customer.gd" id="1_customer"]
 
@@ -12,8 +12,8 @@ size = Vector3(1.7, 0.22, 0.85)
 size = Vector3(1.2, 0.14, 0.55)
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_customer"]
-radius = 0.42
-height = 1.65
+radius = 0.4
+height = 1.25
 
 [sub_resource type="SphereMesh" id="SphereMesh_head"]
 radius = 0.3
@@ -32,8 +32,19 @@ size = Vector3(0.12, 0.55, 0.12)
 radius = 0.035
 height = 0.07
 
+[sub_resource type="SphereMesh" id="SphereMesh_cheek"]
+radius = 0.04
+height = 0.08
+
+[sub_resource type="SphereMesh" id="SphereMesh_nose"]
+radius = 0.03
+height = 0.06
+
+[sub_resource type="BoxMesh" id="BoxMesh_bow"]
+size = Vector3(0.18, 0.08, 0.06)
+
 [sub_resource type="StandardMaterial3D" id="Material_customer"]
-albedo_color = Color(0.73, 0.48, 0.4, 1)
+albedo_color = Color(0.6, 0.45, 0.66, 1)
 roughness = 0.84
 
 [sub_resource type="StandardMaterial3D" id="Material_counter"]
@@ -45,12 +56,52 @@ albedo_color = Color(0.28, 0.17, 0.13, 1)
 roughness = 0.9
 
 [sub_resource type="StandardMaterial3D" id="Material_skin"]
-albedo_color = Color(0.92, 0.66, 0.52, 1)
-roughness = 0.84
+albedo_color = Color(0.92, 0.7, 0.58, 1)
+roughness = 0.8
 
 [sub_resource type="StandardMaterial3D" id="Material_eye"]
 albedo_color = Color(0.12, 0.08, 0.07, 1)
 roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="Material_cheek"]
+albedo_color = Color(0.95, 0.62, 0.62, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Material_bow"]
+albedo_color = Color(0.9, 0.45, 0.55, 1)
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cauldron_outer"]
+top_radius = 0.58
+bottom_radius = 0.44
+height = 0.72
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cauldron_inner"]
+top_radius = 0.46
+bottom_radius = 0.36
+height = 0.16
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cauldron_rim"]
+top_radius = 0.62
+bottom_radius = 0.62
+height = 0.08
+
+[sub_resource type="StandardMaterial3D" id="Material_cauldron"]
+albedo_color = Color(0.2, 0.2, 0.24, 1)
+metallic = 0.35
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Material_potion"]
+albedo_color = Color(0.45, 0.78, 0.88, 0.85)
+roughness = 0.2
+transparency = 1
+emission_enabled = true
+emission = Color(0.25, 0.55, 0.72, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="CylinderShape3D" id="CylinderShape_cauldron"]
+height = 1.2
+radius = 0.75
 
 [node name="CounterCustomer" type="Area3D"]
 collision_layer = 2
@@ -104,33 +155,61 @@ mesh = SubResource("BoxMesh_bench_leg")
 material_override = SubResource("Material_counter")
 
 [node name="CustomerBody" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.95, 0.65)
+position = Vector3(0, 0.9, 0.65)
 mesh = SubResource("CapsuleMesh_customer")
 material_override = SubResource("Material_customer")
 
+[node name="CustomerCollar" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.42, 0.6)
+scale = Vector3(0.9, 0.18, 0.7)
+mesh = SubResource("SphereMesh_head")
+material_override = SubResource("Material_bow")
+
 [node name="CustomerHead" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.92, 0.65)
+position = Vector3(0, 1.8, 0.65)
 mesh = SubResource("SphereMesh_head")
 material_override = SubResource("Material_hair")
 
 [node name="CustomerFace" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.93, 0.4)
-scale = Vector3(0.58, 0.5, 0.22)
+position = Vector3(0, 1.8, 0.44)
+scale = Vector3(0.62, 0.56, 0.26)
 mesh = SubResource("SphereMesh_head")
 material_override = SubResource("Material_skin")
 
 [node name="CustomerEyeLeft" type="MeshInstance3D" parent="."]
-position = Vector3(-0.08, 1.99, 0.315)
+position = Vector3(-0.08, 1.86, 0.34)
 mesh = SubResource("SphereMesh_eye")
 material_override = SubResource("Material_eye")
 
 [node name="CustomerEyeRight" type="MeshInstance3D" parent="."]
-position = Vector3(0.08, 1.99, 0.315)
+position = Vector3(0.08, 1.86, 0.34)
 mesh = SubResource("SphereMesh_eye")
 material_override = SubResource("Material_eye")
 
+[node name="CustomerNose" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.79, 0.33)
+mesh = SubResource("SphereMesh_nose")
+material_override = SubResource("Material_skin")
+
+[node name="CustomerCheekLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.13, 1.78, 0.34)
+scale = Vector3(1.2, 0.7, 0.5)
+mesh = SubResource("SphereMesh_cheek")
+material_override = SubResource("Material_cheek")
+
+[node name="CustomerCheekRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.13, 1.78, 0.34)
+scale = Vector3(1.2, 0.7, 0.5)
+mesh = SubResource("SphereMesh_cheek")
+material_override = SubResource("Material_cheek")
+
+[node name="HairBow" type="MeshInstance3D" parent="."]
+position = Vector3(0.18, 2.02, 0.58)
+mesh = SubResource("BoxMesh_bow")
+material_override = SubResource("Material_bow")
+
 [node name="OrderLabel" type="Label3D" parent="."]
-position = Vector3(0, 2.65, 0.65)
+position = Vector3(0, 2.55, 0.65)
 scale = Vector3(1, 1, 1)
 pixel_size = 0.0035
 fixed_size = false
@@ -138,3 +217,36 @@ font_size = 30
 outline_size = 2
 text = "¡Hola!"
 horizontal_alignment = 1
+
+[node name="Cauldron" type="Node3D" parent="."]
+position = Vector3(-2.4, 0, -0.45)
+
+[node name="CauldronBody" type="MeshInstance3D" parent="Cauldron"]
+position = Vector3(0, 0.42, 0)
+mesh = SubResource("CylinderMesh_cauldron_outer")
+material_override = SubResource("Material_cauldron")
+
+[node name="CauldronRim" type="MeshInstance3D" parent="Cauldron"]
+position = Vector3(0, 0.8, 0)
+mesh = SubResource("CylinderMesh_cauldron_rim")
+material_override = SubResource("Material_cauldron")
+
+[node name="CauldronLiquid" type="MeshInstance3D" parent="Cauldron"]
+position = Vector3(0, 0.72, 0)
+mesh = SubResource("CylinderMesh_cauldron_inner")
+material_override = SubResource("Material_potion")
+
+[node name="CauldronLabel" type="Label3D" parent="Cauldron"]
+position = Vector3(0, 1.35, 0)
+pixel_size = 0.0035
+fixed_size = false
+font_size = 28
+outline_size = 2
+text = "Caldero de pociones"
+horizontal_alignment = 1
+
+[node name="CauldronBodyCollision" type="StaticBody3D" parent="Cauldron"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Cauldron/CauldronBodyCollision"]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("CylinderShape_cauldron")
