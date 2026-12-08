@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game_floristeria_pociones/scripts/ingredient_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"girasol"
+display_name = "Girasol"
+category = "flower"
+tags = PackedStringArray("floral", "decorative", "bright")
+color = Color(0.98, 0.78, 0.2, 1)
