@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+﻿[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://game_floristeria_pociones/scripts/trash_bin.gd" id="1_trash"]
 
@@ -6,14 +6,31 @@
 height = 1.5
 radius = 0.65
 
+[sub_resource type="CylinderShape3D" id="CylinderShape_bin_solid"]
+height = 0.9
+radius = 0.5
+
 [sub_resource type="CylinderMesh" id="CylinderMesh_bin"]
 height = 0.9
 top_radius = 0.4
 bottom_radius = 0.52
 
+[sub_resource type="CylinderMesh" id="CylinderMesh_rim"]
+top_radius = 0.44
+bottom_radius = 0.44
+height = 0.06
+
+[sub_resource type="BoxMesh" id="BoxMesh_band"]
+size = Vector3(0.9, 0.08, 0.06)
+
 [sub_resource type="StandardMaterial3D" id="Material_bin"]
-albedo_color = Color(0.32, 0.48, 0.39, 1)
-roughness = 0.72
+albedo_color = Color(0.34, 0.46, 0.39, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="Material_metal"]
+albedo_color = Color(0.58, 0.58, 0.6, 1)
+metallic = 0.25
+roughness = 0.45
 
 [node name="TrashBin" type="Area3D"]
 collision_layer = 2
@@ -29,6 +46,21 @@ position = Vector3(0, 0.45, 0)
 mesh = SubResource("CylinderMesh_bin")
 material_override = SubResource("Material_bin")
 
+[node name="Rim" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.92, 0)
+mesh = SubResource("CylinderMesh_rim")
+material_override = SubResource("Material_metal")
+
+[node name="Band1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.58, 0.48)
+mesh = SubResource("BoxMesh_band")
+material_override = SubResource("Material_metal")
+
+[node name="Band2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.32, 0.48)
+mesh = SubResource("BoxMesh_band")
+material_override = SubResource("Material_metal")
+
 [node name="BinLabel" type="Label3D" parent="."]
 position = Vector3(0, 1.35, 0)
 scale = Vector3(1, 1, 1)
@@ -36,5 +68,13 @@ pixel_size = 0.0035
 fixed_size = false
 font_size = 30
 outline_size = 2
+modulate = Color(1, 0.96, 0.88, 1)
+outline_modulate = Color(0.18, 0.11, 0.08, 0.95)
 text = "Papelera"
 horizontal_alignment = 1
+
+[node name="SolidBody" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SolidBody"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("CylinderShape_bin_solid")
