@@ -107,20 +107,23 @@ mesh = SubResource("CylinderMesh_rim")
 material_override = SubResource("Material_pot")
 
 [node name="LeafLeft" type="MeshInstance3D" parent="."]
-position = Vector3(-0.16, 1.48, -0.04)
+position = Vector3(-0.16, 1.42, -0.04)
 mesh = SubResource("SphereMesh_leaf")
 material_override = SubResource("Material_leaf")
+visible = false
 
 [node name="LeafRight" type="MeshInstance3D" parent="."]
-position = Vector3(0.16, 1.5, 0.02)
+position = Vector3(0.16, 1.44, 0.02)
 mesh = SubResource("SphereMesh_leaf")
 material_override = SubResource("Material_leaf2")
+visible = false
 
 [node name="LeafBack" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.56, -0.1)
+position = Vector3(0, 1.46, -0.1)
 mesh = SubResource("SphereMesh_leaf")
 material_override = SubResource("Material_leaf")
 scale = Vector3(0.9, 0.9, 0.9)
+visible = false
 
 [node name="PreviewItemMesh" type="MeshInstance3D" parent="."]
 position = Vector3(0, 1.58, 0.06)
@@ -133,14 +136,14 @@ material_override = SubResource("Material_tag")
 scale = Vector3(0.18, 0.9, 0.08)
 
 [node name="NameLabel" type="Label3D" parent="."]
-position = Vector3(0, 2.08, 0)
+position = Vector3(0, 2.38, 0.05)
 scale = Vector3(1, 1, 1)
 pixel_size = 0.0035
 fixed_size = false
 font_size = 30
-outline_size = 2
-modulate = Color(1, 0.96, 0.88, 1)
-outline_modulate = Color(0.18, 0.11, 0.08, 0.95)
+outline_size = 3
+modulate = Color(1, 0.98, 0.94, 1)
+outline_modulate = Color(0.02, 0.01, 0.01, 1)
 text = "Ingrediente"
 horizontal_alignment = 1
 
