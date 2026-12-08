@@ -1,20 +1,66 @@
-[gd_scene load_steps=6 format=3]
+﻿[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://game_floristeria_pociones/scripts/shelf_station.gd" id="1_shelf"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_shelf"]
-size = Vector3(1.55, 1.9, 0.9)
+size = Vector3(1.7, 2.1, 1.0)
 
-[sub_resource type="BoxMesh" id="BoxMesh_shelf"]
-size = Vector3(1.35, 1.25, 0.72)
+[sub_resource type="BoxShape3D" id="BoxShape_shelf_solid"]
+size = Vector3(1.45, 1.45, 0.82)
 
-[sub_resource type="StandardMaterial3D" id="Material_wood"]
-albedo_color = Color(0.43, 0.27, 0.19, 1)
-roughness = 0.84
+[sub_resource type="BoxMesh" id="BoxMesh_base"]
+size = Vector3(1.4, 0.72, 0.78)
+
+[sub_resource type="BoxMesh" id="BoxMesh_step"]
+size = Vector3(1.1, 0.34, 0.58)
+
+[sub_resource type="BoxMesh" id="BoxMesh_top_trim"]
+size = Vector3(1.46, 0.08, 0.84)
+
+[sub_resource type="BoxMesh" id="BoxMesh_back"]
+size = Vector3(1.46, 1.45, 0.08)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pot"]
+top_radius = 0.18
+bottom_radius = 0.14
+height = 0.22
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rim"]
+top_radius = 0.2
+bottom_radius = 0.2
+height = 0.04
+
+[sub_resource type="SphereMesh" id="SphereMesh_leaf"]
+radius = 0.16
+height = 0.32
 
 [sub_resource type="SphereMesh" id="SphereMesh_preview"]
-radius = 0.25
-height = 0.5
+radius = 0.22
+height = 0.44
+
+[sub_resource type="StandardMaterial3D" id="Material_wood"]
+albedo_color = Color(0.46, 0.3, 0.2, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="Material_wood_dark"]
+albedo_color = Color(0.36, 0.23, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Material_pot"]
+albedo_color = Color(0.72, 0.45, 0.32, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Material_leaf"]
+albedo_color = Color(0.3, 0.58, 0.34, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Material_leaf2"]
+albedo_color = Color(0.44, 0.7, 0.4, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Material_tag"]
+albedo_color = Color(0.9, 0.82, 0.66, 1)
+roughness = 0.85
 
 [node name="ShelfStation" type="Area3D"]
 collision_layer = 2
@@ -22,24 +68,84 @@ collision_mask = 0
 script = ExtResource("1_shelf")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.95, 0)
+position = Vector3(0, 1.0, 0)
 shape = SubResource("BoxShape_shelf")
 
-[node name="ShelfBody" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.66, 0)
-mesh = SubResource("BoxMesh_shelf")
+[node name="ShelfBack" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.78, -0.35)
+mesh = SubResource("BoxMesh_back")
+material_override = SubResource("Material_wood_dark")
+
+[node name="ShelfBase" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.42, 0)
+mesh = SubResource("BoxMesh_base")
 material_override = SubResource("Material_wood")
 
+[node name="ShelfStep" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.95, -0.05)
+mesh = SubResource("BoxMesh_step")
+material_override = SubResource("Material_wood")
+
+[node name="ShelfTopTrim" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.15, 0)
+mesh = SubResource("BoxMesh_top_trim")
+material_override = SubResource("Material_wood_dark")
+
+[node name="ShelfFrontTrim" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.08, 0.39)
+mesh = SubResource("BoxMesh_top_trim")
+material_override = SubResource("Material_wood_dark")
+
+[node name="Pot" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.25, -0.02)
+mesh = SubResource("CylinderMesh_pot")
+material_override = SubResource("Material_pot")
+
+[node name="PotRim" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.37, -0.02)
+mesh = SubResource("CylinderMesh_rim")
+material_override = SubResource("Material_pot")
+
+[node name="LeafLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.16, 1.48, -0.04)
+mesh = SubResource("SphereMesh_leaf")
+material_override = SubResource("Material_leaf")
+
+[node name="LeafRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.16, 1.5, 0.02)
+mesh = SubResource("SphereMesh_leaf")
+material_override = SubResource("Material_leaf2")
+
+[node name="LeafBack" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.56, -0.1)
+mesh = SubResource("SphereMesh_leaf")
+material_override = SubResource("Material_leaf")
+scale = Vector3(0.9, 0.9, 0.9)
+
 [node name="PreviewItemMesh" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.48, -0.02)
+position = Vector3(0, 1.58, 0.06)
 mesh = SubResource("SphereMesh_preview")
 
+[node name="SmallTag" type="MeshInstance3D" parent="."]
+position = Vector3(0.42, 0.6, 0.36)
+mesh = SubResource("BoxMesh_top_trim")
+material_override = SubResource("Material_tag")
+scale = Vector3(0.18, 0.9, 0.08)
+
 [node name="NameLabel" type="Label3D" parent="."]
-position = Vector3(0, 2.0, 0)
+position = Vector3(0, 2.08, 0)
 scale = Vector3(1, 1, 1)
 pixel_size = 0.0035
 fixed_size = false
 font_size = 30
 outline_size = 2
+modulate = Color(1, 0.96, 0.88, 1)
+outline_modulate = Color(0.18, 0.11, 0.08, 0.95)
 text = "Ingrediente"
 horizontal_alignment = 1
+
+[node name="SolidBody" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SolidBody"]
+position = Vector3(0, 0.72, 0)
+shape = SubResource("BoxShape_shelf_solid")
