@@ -1,4 +1,4 @@
-extends Area3D
+﻿extends Area3D
 class_name CounterCustomer
 
 @export var prompt_text: String = "¡Hola! ¿Puedes preparar mi pedido?"
@@ -44,7 +44,7 @@ func interact(player: PlayerController) -> String:
 	_waiting_for_next_customer = true
 	_next_customer_timer = 2.2
 	_refresh_customer()
-	return "¡Gracias! Tus monedas aumentaron."
+	return game_manager.status_message
 
 
 func _refresh_customer() -> void:
