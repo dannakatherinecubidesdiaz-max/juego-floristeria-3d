@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://c25m542a8fhbq"]
+﻿[gd_scene format=3 uid="uid://c25m542a8fhbq"]
 
 [ext_resource type="Script" uid="uid://cvws6a5hmnuey" path="res://game_floristeria_pociones/scripts/game_manager.gd" id="1_manager"]
 [ext_resource type="PackedScene" path="res://game_floristeria_pociones/scenes/player.tscn" id="2_player"]
@@ -12,50 +12,93 @@
 [ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/menta.tres" id="mint"]
 [ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/lazo_dorado.tres" id="ribbon"]
 [ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/rosa.tres" id="rose"]
+[ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/miel.tres" id="honey"]
+[ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/eucalipto.tres" id="eucalyptus"]
+[ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/jazmin.tres" id="jasmine"]
+[ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/vainilla.tres" id="vanilla"]
+[ext_resource type="Resource" path="res://game_floristeria_pociones/resources/ingredients/girasol.tres" id="sunflower"]
 
 [sub_resource type="Environment" id="Environment_shop"]
 background_mode = 1
 background_color = Color(0.72, 0.78, 0.82, 1)
 ambient_light_source = 2
 ambient_light_color = Color(1, 0.9, 0.8, 1)
-ambient_light_energy = 0.62
+ambient_light_energy = 0.68
 tonemap_mode = 3
-ssao_radius = 1.2
-ssao_intensity = 0.65
-glow_intensity = 0.08
+glow_enabled = false
+ssao_enabled = false
 
 [sub_resource type="BoxShape3D" id="FloorShape"]
 size = Vector3(18, 0.3, 14)
 
-[sub_resource type="StandardMaterial3D" id="FloorMaterial"]
-albedo_color = Color(0.58, 0.43, 0.32, 1)
-roughness = 0.9
+[sub_resource type="BoxMesh" id="PlankMesh"]
+size = Vector3(1.96, 0.06, 13.8)
 
-[sub_resource type="BoxMesh" id="FloorMesh"]
-size = Vector3(18, 0.3, 14)
-
-[sub_resource type="BoxShape3D" id="BackWallShape"]
-size = Vector3(18, 3.2, 0.3)
-
-[sub_resource type="StandardMaterial3D" id="WallMaterial"]
-albedo_color = Color(0.74, 0.65, 0.53, 1)
+[sub_resource type="StandardMaterial3D" id="PlankMat1"]
+albedo_color = Color(0.62, 0.46, 0.33, 1)
 roughness = 0.92
 
+[sub_resource type="StandardMaterial3D" id="PlankMat2"]
+albedo_color = Color(0.55, 0.4, 0.29, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="PlankMat3"]
+albedo_color = Color(0.68, 0.5, 0.36, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="PlankMat4"]
+albedo_color = Color(0.5, 0.36, 0.26, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="PlankSeamMesh"]
+size = Vector3(0.04, 0.065, 13.8)
+
+[sub_resource type="StandardMaterial3D" id="PlankSeamMat"]
+albedo_color = Color(0.34, 0.24, 0.17, 1)
+roughness = 0.96
+
+[sub_resource type="StandardMaterial3D" id="RugMaterial"]
+albedo_color = Color(0.64, 0.34, 0.32, 1)
+roughness = 0.96
+
+[sub_resource type="BoxMesh" id="RugMesh"]
+size = Vector3(3.4, 0.04, 2.2)
+
+[sub_resource type="BoxMesh" id="RugBorderMesh"]
+size = Vector3(3.7, 0.035, 2.5)
+
+[sub_resource type="StandardMaterial3D" id="RugBorderMat"]
+albedo_color = Color(0.78, 0.67, 0.52, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="RugPatternMesh"]
+size = Vector3(2.6, 0.045, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="RugPatternMat"]
+albedo_color = Color(0.86, 0.74, 0.58, 1)
+roughness = 0.94
+
+[sub_resource type="BoxShape3D" id="BackWallShape"]
+size = Vector3(18, 3.4, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="WallMaterial"]
+albedo_color = Color(0.87, 0.8, 0.7, 1)
+roughness = 0.94
+
 [sub_resource type="BoxMesh" id="BackWallMesh"]
-size = Vector3(18, 3.2, 0.3)
+size = Vector3(18, 3.4, 0.35)
 
 [sub_resource type="BoxShape3D" id="SideWallShape"]
-size = Vector3(0.3, 3.2, 14)
+size = Vector3(0.35, 3.4, 14)
 
 [sub_resource type="BoxMesh" id="SideWallMesh"]
-size = Vector3(0.3, 3.2, 14)
+size = Vector3(0.35, 3.4, 14)
 
-; Keep the front collision full-height while lowering its visible facade for the camera.
 [sub_resource type="BoxShape3D" id="FrontWallShape"]
-size = Vector3(8, 3.2, 0.3)
+size = Vector3(8, 3.4, 0.35)
 
 [sub_resource type="BoxMesh" id="FrontWallMesh"]
-size = Vector3(8, 1.35, 0.3)
+size = Vector3(8, 3.4, 0.35)
 
 [sub_resource type="BoxShape3D" id="DoorShape"]
 size = Vector3(2, 2.7, 0.18)
@@ -64,13 +107,13 @@ size = Vector3(2, 2.7, 0.18)
 size = Vector3(1.9, 2.7, 0.12)
 
 [sub_resource type="BoxShape3D" id="DoorHeaderShape"]
-size = Vector3(2, 0.5, 0.3)
+size = Vector3(2, 0.7, 0.35)
 
 [sub_resource type="BoxMesh" id="DoorHeaderMesh"]
-size = Vector3(2, 0.5, 0.3)
+size = Vector3(2, 0.7, 0.35)
 
 [sub_resource type="BoxMesh" id="DoorFrameMesh"]
-size = Vector3(0.18, 3.2, 0.3)
+size = Vector3(0.18, 3.4, 0.35)
 
 [sub_resource type="SphereMesh" id="DoorHandleMesh"]
 radius = 0.07
@@ -89,6 +132,136 @@ albedo_color = Color(0.88, 0.67, 0.32, 1)
 metallic = 0.35
 roughness = 0.4
 
+[sub_resource type="StandardMaterial3D" id="TrimMaterial"]
+albedo_color = Color(0.5, 0.33, 0.22, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="BaseboardLongMesh"]
+size = Vector3(17.4, 0.22, 0.08)
+
+[sub_resource type="BoxMesh" id="BaseboardSideMesh"]
+size = Vector3(0.08, 0.22, 13.4)
+
+[sub_resource type="BoxMesh" id="WindowFrameMesh"]
+size = Vector3(4.2, 2.2, 0.12)
+
+[sub_resource type="BoxMesh" id="WindowGlassMesh"]
+size = Vector3(3.8, 1.8, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="GlassMaterial"]
+albedo_color = Color(0.72, 0.88, 0.95, 0.35)
+roughness = 0.08
+transparency = 1
+
+[sub_resource type="BoxMesh" id="WindowSillMesh"]
+size = Vector3(4.5, 0.12, 0.5)
+
+[sub_resource type="BoxMesh" id="PlanterMesh"]
+size = Vector3(1.1, 0.45, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="PlanterMaterial"]
+albedo_color = Color(0.52, 0.29, 0.2, 1)
+roughness = 0.85
+
+[sub_resource type="SphereMesh" id="LeafMesh"]
+radius = 0.28
+height = 0.56
+
+[sub_resource type="StandardMaterial3D" id="LeafMaterial"]
+albedo_color = Color(0.28, 0.58, 0.33, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="LeafMaterial2"]
+albedo_color = Color(0.42, 0.7, 0.38, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="ShelfBoardMesh"]
+size = Vector3(2.6, 0.12, 0.55)
+
+[sub_resource type="BoxMesh" id="BookMesh"]
+size = Vector3(0.18, 0.32, 0.24)
+
+[sub_resource type="StandardMaterial3D" id="BookRed"]
+albedo_color = Color(0.62, 0.24, 0.24, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="BookBlue"]
+albedo_color = Color(0.28, 0.42, 0.62, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="BookGreen"]
+albedo_color = Color(0.34, 0.55, 0.36, 1)
+roughness = 0.85
+
+[sub_resource type="CylinderMesh" id="JarMesh"]
+top_radius = 0.1
+bottom_radius = 0.12
+height = 0.32
+
+[sub_resource type="StandardMaterial3D" id="JarMaterial"]
+albedo_color = Color(0.78, 0.86, 0.92, 0.45)
+roughness = 0.15
+transparency = 1
+
+[sub_resource type="CylinderMesh" id="HangingPotMesh"]
+top_radius = 0.16
+bottom_radius = 0.12
+height = 0.22
+
+[sub_resource type="StandardMaterial3D" id="PotMaterial"]
+albedo_color = Color(0.55, 0.33, 0.22, 1)
+roughness = 0.85
+
+[sub_resource type="CylinderMesh" id="StringMesh"]
+top_radius = 0.01
+bottom_radius = 0.01
+height = 0.45
+
+[sub_resource type="StandardMaterial3D" id="StringMaterial"]
+albedo_color = Color(0.78, 0.72, 0.62, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BasketMesh"]
+size = Vector3(0.7, 0.35, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="BasketMaterial"]
+albedo_color = Color(0.66, 0.5, 0.32, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="ChalkboardMesh"]
+size = Vector3(2.6, 1.4, 0.08)
+
+[sub_resource type="BoxMesh" id="ChalkboardFrameMesh"]
+size = Vector3(2.8, 1.6, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="ChalkboardMat"]
+albedo_color = Color(0.2, 0.28, 0.22, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="ChalkFrameMat"]
+albedo_color = Color(0.52, 0.34, 0.22, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="SconceBaseMesh"]
+size = Vector3(0.22, 0.34, 0.1)
+
+[sub_resource type="CylinderMesh" id="SconceShadeMesh"]
+top_radius = 0.1
+bottom_radius = 0.16
+height = 0.2
+
+[sub_resource type="StandardMaterial3D" id="SconceBaseMat"]
+albedo_color = Color(0.6, 0.45, 0.28, 1)
+metallic = 0.1
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="SconceShadeMat"]
+albedo_color = Color(1, 0.93, 0.78, 1)
+roughness = 0.6
+emission_enabled = true
+emission = Color(1, 0.84, 0.58, 1)
+emission_energy_multiplier = 0.5
+
 [node name="MainShop" type="Node3D" unique_id=1474344527]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=716435158]
@@ -97,8 +270,16 @@ environment = SubResource("Environment_shop")
 [node name="WarmSun" type="DirectionalLight3D" parent="." unique_id=95609840]
 transform = Transform3D(0.8480481, 0.3938068, -0.35458517, 0, 0.66913056, 0.74314487, 0.52991927, -0.63022256, 0.5674549, 0, 0, 0)
 light_color = Color(1, 0.88, 0.74, 1)
-light_energy = 1.3
+light_energy = 1.2
 shadow_enabled = true
+shadow_opacity = 0.75
+
+[node name="FillLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -1.5)
+light_color = Color(1, 0.9, 0.76, 1)
+light_energy = 0.45
+omni_range = 10.0
+omni_attenuation = 1.2
 
 [node name="GameManager" type="Node" parent="." unique_id=635085736]
 script = ExtResource("1_manager")
@@ -111,13 +292,113 @@ script = ExtResource("1_manager")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
 shape = SubResource("FloorShape")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="World/Floor" unique_id=781194496]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
-material_override = SubResource("FloorMaterial")
-mesh = SubResource("FloorMesh")
+[node name="Plank1" type="MeshInstance3D" parent="World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -0.03, 0)
+material_override = SubResource("PlankMat1")
+mesh = SubResource("PlankMesh")
+
+[node name="Plank2" type="MeshInstance3D" parent="World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -0.03, 0)
+material_override = SubResource("PlankMat3")
+mesh = SubResource("PlankMesh")
+
+[node name="Plank3" type="MeshInstance3D" parent="World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -0.03, 0)
+material_override = SubResource("PlankMat2")
+mesh = SubResource("PlankMesh")
+
+[node name="Plank4" type="MeshInstance3D" parent="World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.03, 0)
+material_override = SubResource("PlankMat4")
+mesh = SubResource("PlankMesh")
+
+[node name="Plank5" type="MeshInstance3D" parent="World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0)
+material_override = SubResource("PlankMat1")
+mesh = SubResource("PlankMesh")
+
+[node name="Plank6" type="MeshInstance3D" parent="World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.03, 0)
+material_override = SubResource("PlankMat3")
+mesh = SubResource("PlankMesh")
+
+[node name="Plank7" type="MeshInstance3D" parent="World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -0.03, 0)
+material_override = SubResource("PlankMat2")
+mesh = SubResource("PlankMesh")
+
+[node name="Plank8" type="MeshInstance3D" parent="World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -0.03, 0)
+material_override = SubResource("PlankMat4")
+mesh = SubResource("PlankMesh")
+
+[node name="Plank9" type="MeshInstance3D" parent="World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -0.03, 0)
+material_override = SubResource("PlankMat1")
+mesh = SubResource("PlankMesh")
+
+[node name="Seam1" type="MeshInstance3D" parent="World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, -0.03, 0)
+material_override = SubResource("PlankSeamMat")
+mesh = SubResource("PlankSeamMesh")
+
+[node name="Seam2" type="MeshInstance3D" parent="World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -0.03, 0)
+material_override = SubResource("PlankSeamMat")
+mesh = SubResource("PlankSeamMesh")
+
+[node name="Seam3" type="MeshInstance3D" parent="World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -0.03, 0)
+material_override = SubResource("PlankSeamMat")
+mesh = SubResource("PlankSeamMesh")
+
+[node name="Seam4" type="MeshInstance3D" parent="World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -0.03, 0)
+material_override = SubResource("PlankSeamMat")
+mesh = SubResource("PlankSeamMesh")
+
+[node name="Seam5" type="MeshInstance3D" parent="World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -0.03, 0)
+material_override = SubResource("PlankSeamMat")
+mesh = SubResource("PlankSeamMesh")
+
+[node name="Seam6" type="MeshInstance3D" parent="World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -0.03, 0)
+material_override = SubResource("PlankSeamMat")
+mesh = SubResource("PlankSeamMesh")
+
+[node name="Seam7" type="MeshInstance3D" parent="World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -0.03, 0)
+material_override = SubResource("PlankSeamMat")
+mesh = SubResource("PlankSeamMesh")
+
+[node name="Seam8" type="MeshInstance3D" parent="World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, -0.03, 0)
+material_override = SubResource("PlankSeamMat")
+mesh = SubResource("PlankSeamMesh")
+
+[node name="RugBorder" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 4.1)
+material_override = SubResource("RugBorderMat")
+mesh = SubResource("RugBorderMesh")
+
+[node name="EntryRug" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 4.1)
+material_override = SubResource("RugMaterial")
+mesh = SubResource("RugMesh")
+
+[node name="RugStripe1" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.042, 3.45)
+material_override = SubResource("RugPatternMat")
+mesh = SubResource("RugPatternMesh")
+
+[node name="RugStripe2" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.042, 4.75)
+material_override = SubResource("RugPatternMat")
+mesh = SubResource("RugPatternMesh")
 
 [node name="BackWall" type="StaticBody3D" parent="World" unique_id=473815416]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -7)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/BackWall" unique_id=680990963]
 shape = SubResource("BackWallShape")
@@ -127,7 +408,7 @@ material_override = SubResource("WallMaterial")
 mesh = SubResource("BackWallMesh")
 
 [node name="LeftWall" type="StaticBody3D" parent="World" unique_id=618923066]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.7, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/LeftWall" unique_id=98800694]
 shape = SubResource("SideWallShape")
@@ -137,7 +418,7 @@ material_override = SubResource("WallMaterial")
 mesh = SubResource("SideWallMesh")
 
 [node name="RightWall" type="StaticBody3D" parent="World" unique_id=1384037404]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.7, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/RightWall" unique_id=1510567160]
 shape = SubResource("SideWallShape")
@@ -147,29 +428,27 @@ material_override = SubResource("WallMaterial")
 mesh = SubResource("SideWallMesh")
 
 [node name="FrontLeftWall" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.6, 7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.7, 7)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/FrontLeftWall"]
 shape = SubResource("FrontWallShape")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="World/FrontLeftWall"]
-position = Vector3(0, -0.925, 0)
 material_override = SubResource("WallMaterial")
 mesh = SubResource("FrontWallMesh")
 
 [node name="FrontRightWall" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.6, 7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.7, 7)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/FrontRightWall"]
 shape = SubResource("FrontWallShape")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="World/FrontRightWall"]
-position = Vector3(0, -0.925, 0)
 material_override = SubResource("WallMaterial")
 mesh = SubResource("FrontWallMesh")
 
 [node name="DoorHeader" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.95, 7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, 7)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/DoorHeader"]
 shape = SubResource("DoorHeaderShape")
@@ -194,45 +473,403 @@ material_override = SubResource("DoorHandleMaterial")
 mesh = SubResource("DoorHandleMesh")
 
 [node name="DoorFrameLeft" type="MeshInstance3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.6, 6.82)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.7, 6.82)
 material_override = SubResource("DoorFrameMaterial")
 mesh = SubResource("DoorFrameMesh")
 
 [node name="DoorFrameRight" type="MeshInstance3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.6, 6.82)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.7, 6.82)
 material_override = SubResource("DoorFrameMaterial")
 mesh = SubResource("DoorFrameMesh")
 
+[node name="BaseboardBack" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, -6.8)
+material_override = SubResource("TrimMaterial")
+mesh = SubResource("BaseboardLongMesh")
+
+[node name="BaseboardFrontLeft" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.11, 6.8)
+material_override = SubResource("TrimMaterial")
+mesh = SubResource("BaseboardLongMesh")
+scale = Vector3(0.46, 1, 1)
+
+[node name="BaseboardFrontRight" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.11, 6.8)
+material_override = SubResource("TrimMaterial")
+mesh = SubResource("BaseboardLongMesh")
+scale = Vector3(0.46, 1, 1)
+
+[node name="BaseboardLeft" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 0.11, 0)
+material_override = SubResource("TrimMaterial")
+mesh = SubResource("BaseboardSideMesh")
+
+[node name="BaseboardRight" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 0.11, 0)
+material_override = SubResource("TrimMaterial")
+mesh = SubResource("BaseboardSideMesh")
+
+[node name="GreenhouseWindow" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, -6.8)
+
+[node name="Frame" type="MeshInstance3D" parent="World/GreenhouseWindow"]
+material_override = SubResource("DoorFrameMaterial")
+mesh = SubResource("WindowFrameMesh")
+
+[node name="Glass" type="MeshInstance3D" parent="World/GreenhouseWindow"]
+position = Vector3(0, 0, 0.02)
+material_override = SubResource("GlassMaterial")
+mesh = SubResource("WindowGlassMesh")
+
+[node name="Sill" type="MeshInstance3D" parent="World/GreenhouseWindow"]
+position = Vector3(0, -1.15, 0.2)
+material_override = SubResource("TrimMaterial")
+mesh = SubResource("WindowSillMesh")
+
+[node name="WindowPlanter" type="MeshInstance3D" parent="World/GreenhouseWindow"]
+position = Vector3(0, -0.88, 0.22)
+material_override = SubResource("PlanterMaterial")
+mesh = SubResource("PlanterMesh")
+
+[node name="WindowLeaf1" type="MeshInstance3D" parent="World/GreenhouseWindow"]
+position = Vector3(-0.35, -0.55, 0.22)
+material_override = SubResource("LeafMaterial")
+mesh = SubResource("LeafMesh")
+
+[node name="WindowLeaf2" type="MeshInstance3D" parent="World/GreenhouseWindow"]
+position = Vector3(0, -0.45, 0.2)
+material_override = SubResource("LeafMaterial2")
+mesh = SubResource("LeafMesh")
+
+[node name="WindowLeaf3" type="MeshInstance3D" parent="World/GreenhouseWindow"]
+position = Vector3(0.38, -0.55, 0.24)
+material_override = SubResource("LeafMaterial")
+mesh = SubResource("LeafMesh")
+
+[node name="WindowLight" type="OmniLight3D" parent="World/GreenhouseWindow"]
+position = Vector3(0, -0.2, 0.8)
+light_color = Color(0.9, 1, 0.9, 1)
+light_energy = 0.35
+omni_range = 4.5
+
+[node name="GreenhouseLabel" type="Label3D" parent="World/GreenhouseWindow"]
+position = Vector3(0, 1.32, 0.12)
+pixel_size = 0.0035
+fixed_size = false
+font_size = 28
+outline_size = 2
+modulate = Color(0.92, 1, 0.9, 1)
+outline_modulate = Color(0.16, 0.22, 0.16, 0.95)
+text = "Invernadero"
+horizontal_alignment = 1
+
+[node name="Chalkboard" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 2.1, -6.78)
+
+[node name="Frame" type="MeshInstance3D" parent="World/Chalkboard"]
+material_override = SubResource("ChalkFrameMat")
+mesh = SubResource("ChalkboardFrameMesh")
+
+[node name="Board" type="MeshInstance3D" parent="World/Chalkboard"]
+position = Vector3(0, 0, 0.02)
+material_override = SubResource("ChalkboardMat")
+mesh = SubResource("ChalkboardMesh")
+
+[node name="Title" type="Label3D" parent="World/Chalkboard"]
+position = Vector3(0, 0.35, 0.07)
+pixel_size = 0.0035
+fixed_size = false
+font_size = 24
+outline_size = 2
+modulate = Color(0.95, 0.98, 0.9, 1)
+outline_modulate = Color(0.12, 0.16, 0.12, 0.9)
+text = "Especiales del día"
+horizontal_alignment = 1
+
+[node name="Line1" type="Label3D" parent="World/Chalkboard"]
+position = Vector3(0, -0.02, 0.07)
+pixel_size = 0.0032
+fixed_size = false
+font_size = 20
+outline_size = 2
+modulate = Color(0.93, 0.96, 0.88, 1)
+outline_modulate = Color(0.12, 0.16, 0.12, 0.9)
+text = "Ramos frescos · Perfumes suaves"
+horizontal_alignment = 1
+
+[node name="Line2" type="Label3D" parent="World/Chalkboard"]
+position = Vector3(0, -0.34, 0.07)
+pixel_size = 0.0032
+fixed_size = false
+font_size = 20
+outline_size = 2
+modulate = Color(0.93, 0.96, 0.88, 1)
+outline_modulate = Color(0.12, 0.16, 0.12, 0.9)
+text = "Hecho con cariño"
+horizontal_alignment = 1
+
+[node name="WallShelf" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 2.1, -6.75)
+
+[node name="Board" type="MeshInstance3D" parent="World/WallShelf"]
+material_override = SubResource("TrimMaterial")
+mesh = SubResource("ShelfBoardMesh")
+
+[node name="Book1" type="MeshInstance3D" parent="World/WallShelf"]
+position = Vector3(-0.75, 0.22, 0)
+material_override = SubResource("BookRed")
+mesh = SubResource("BookMesh")
+
+[node name="Book2" type="MeshInstance3D" parent="World/WallShelf"]
+position = Vector3(-0.52, 0.22, 0)
+material_override = SubResource("BookBlue")
+mesh = SubResource("BookMesh")
+
+[node name="Book3" type="MeshInstance3D" parent="World/WallShelf"]
+position = Vector3(-0.3, 0.2, 0)
+material_override = SubResource("BookGreen")
+mesh = SubResource("BookMesh")
+scale = Vector3(1, 0.85, 1)
+
+[node name="Jar1" type="MeshInstance3D" parent="World/WallShelf"]
+position = Vector3(0.25, 0.22, 0.02)
+material_override = SubResource("JarMaterial")
+mesh = SubResource("JarMesh")
+
+[node name="Jar2" type="MeshInstance3D" parent="World/WallShelf"]
+position = Vector3(0.55, 0.22, -0.02)
+material_override = SubResource("JarMaterial")
+mesh = SubResource("JarMesh")
+scale = Vector3(0.9, 1.1, 0.9)
+
+[node name="Plant" type="MeshInstance3D" parent="World/WallShelf"]
+position = Vector3(0.95, 0.32, 0)
+material_override = SubResource("LeafMaterial2")
+mesh = SubResource("LeafMesh")
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="WallShelfLabel" type="Label3D" parent="World/WallShelf"]
+position = Vector3(0, 0.72, 0.1)
+pixel_size = 0.0035
+fixed_size = false
+font_size = 24
+outline_size = 2
+modulate = Color(1, 0.95, 0.84, 1)
+outline_modulate = Color(0.2, 0.13, 0.1, 0.95)
+text = "Recetas y frascos"
+horizontal_alignment = 1
+
+[node name="WallSconceLeft" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 2.35, -6.72)
+
+[node name="Base" type="MeshInstance3D" parent="World/WallSconceLeft"]
+material_override = SubResource("SconceBaseMat")
+mesh = SubResource("SconceBaseMesh")
+
+[node name="Shade" type="MeshInstance3D" parent="World/WallSconceLeft"]
+position = Vector3(0, -0.12, 0.08)
+material_override = SubResource("SconceShadeMat")
+mesh = SubResource("SconceShadeMesh")
+
+[node name="Light" type="OmniLight3D" parent="World/WallSconceLeft"]
+position = Vector3(0, -0.1, 0.18)
+light_color = Color(1, 0.86, 0.62, 1)
+light_energy = 0.35
+omni_range = 4.0
+omni_attenuation = 1.4
+
+[node name="WallSconceRight" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 2.35, -6.72)
+
+[node name="Base" type="MeshInstance3D" parent="World/WallSconceRight"]
+material_override = SubResource("SconceBaseMat")
+mesh = SubResource("SconceBaseMesh")
+
+[node name="Shade" type="MeshInstance3D" parent="World/WallSconceRight"]
+position = Vector3(0, -0.12, 0.08)
+material_override = SubResource("SconceShadeMat")
+mesh = SubResource("SconceShadeMesh")
+
+[node name="Light" type="OmniLight3D" parent="World/WallSconceRight"]
+position = Vector3(0, -0.1, 0.18)
+light_color = Color(1, 0.86, 0.62, 1)
+light_energy = 0.35
+omni_range = 4.0
+omni_attenuation = 1.4
+
+[node name="SideSconceLeft" type="Node3D" parent="World"]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, -8.72, 2.35, 1.8)
+
+[node name="Base" type="MeshInstance3D" parent="World/SideSconceLeft"]
+material_override = SubResource("SconceBaseMat")
+mesh = SubResource("SconceBaseMesh")
+
+[node name="Shade" type="MeshInstance3D" parent="World/SideSconceLeft"]
+position = Vector3(0, -0.12, 0.08)
+material_override = SubResource("SconceShadeMat")
+mesh = SubResource("SconceShadeMesh")
+
+[node name="Light" type="OmniLight3D" parent="World/SideSconceLeft"]
+position = Vector3(0, -0.1, 0.18)
+light_color = Color(1, 0.86, 0.62, 1)
+light_energy = 0.25
+omni_range = 3.5
+omni_attenuation = 1.4
+
+[node name="HangingPlantLeft" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 3.15, -2.2)
+
+[node name="String" type="MeshInstance3D" parent="World/HangingPlantLeft"]
+material_override = SubResource("StringMaterial")
+mesh = SubResource("StringMesh")
+
+[node name="Pot" type="MeshInstance3D" parent="World/HangingPlantLeft"]
+position = Vector3(0, -0.28, 0)
+material_override = SubResource("PotMaterial")
+mesh = SubResource("HangingPotMesh")
+
+[node name="LeafA" type="MeshInstance3D" parent="World/HangingPlantLeft"]
+position = Vector3(0, -0.45, 0)
+material_override = SubResource("LeafMaterial")
+mesh = SubResource("LeafMesh")
+scale = Vector3(0.75, 0.75, 0.75)
+
+[node name="LeafB" type="MeshInstance3D" parent="World/HangingPlantLeft"]
+position = Vector3(0.18, -0.58, 0.05)
+material_override = SubResource("LeafMaterial2")
+mesh = SubResource("LeafMesh")
+scale = Vector3(0.55, 0.55, 0.55)
+
+[node name="HangingPlantRight" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 3.15, -2.2)
+
+[node name="String" type="MeshInstance3D" parent="World/HangingPlantRight"]
+material_override = SubResource("StringMaterial")
+mesh = SubResource("StringMesh")
+
+[node name="Pot" type="MeshInstance3D" parent="World/HangingPlantRight"]
+position = Vector3(0, -0.28, 0)
+material_override = SubResource("PotMaterial")
+mesh = SubResource("HangingPotMesh")
+
+[node name="LeafA" type="MeshInstance3D" parent="World/HangingPlantRight"]
+position = Vector3(0, -0.45, 0)
+material_override = SubResource("LeafMaterial2")
+mesh = SubResource("LeafMesh")
+scale = Vector3(0.75, 0.75, 0.75)
+
+[node name="LeafB" type="MeshInstance3D" parent="World/HangingPlantRight"]
+position = Vector3(-0.18, -0.58, -0.05)
+material_override = SubResource("LeafMaterial")
+mesh = SubResource("LeafMesh")
+scale = Vector3(0.55, 0.55, 0.55)
+
+[node name="CornerBasket" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 0, 5.8)
+
+[node name="Basket" type="MeshInstance3D" parent="World/CornerBasket"]
+position = Vector3(0, 0.18, 0)
+material_override = SubResource("BasketMaterial")
+mesh = SubResource("BasketMesh")
+
+[node name="Flowers1" type="MeshInstance3D" parent="World/CornerBasket"]
+position = Vector3(-0.12, 0.48, 0)
+material_override = SubResource("LeafMaterial2")
+mesh = SubResource("LeafMesh")
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="Flowers2" type="MeshInstance3D" parent="World/CornerBasket"]
+position = Vector3(0.12, 0.52, 0.05)
+material_override = SubResource("LeafMaterial")
+mesh = SubResource("LeafMesh")
+scale = Vector3(0.65, 0.65, 0.65)
+
+[node name="CornerBasketLabel" type="Label3D" parent="World/CornerBasket"]
+position = Vector3(0, 0.95, 0)
+pixel_size = 0.0035
+fixed_size = false
+font_size = 24
+outline_size = 2
+modulate = Color(1, 0.95, 0.84, 1)
+outline_modulate = Color(0.2, 0.13, 0.1, 0.95)
+text = "Flores frescas"
+horizontal_alignment = 1
+
+[node name="CounterLamp" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 1.02, 0.65)
+
+[node name="Base" type="MeshInstance3D" parent="World/CounterLamp"]
+material_override = SubResource("SconceBaseMat")
+mesh = SubResource("SconceBaseMesh")
+
+[node name="Stem" type="MeshInstance3D" parent="World/CounterLamp"]
+position = Vector3(0, 0.2, 0)
+material_override = SubResource("SconceBaseMat")
+mesh = SubResource("StringMesh")
+scale = Vector3(3, 0.8, 3)
+
+[node name="Shade" type="MeshInstance3D" parent="World/CounterLamp"]
+position = Vector3(0, 0.45, 0)
+material_override = SubResource("SconceShadeMat")
+mesh = SubResource("SconceShadeMesh")
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="LampLight" type="OmniLight3D" parent="World/CounterLamp"]
+position = Vector3(0, 0.45, 0)
+light_color = Color(1, 0.86, 0.62, 1)
+light_energy = 0.4
+omni_range = 3.5
+omni_attenuation = 1.3
+
 [node name="Player" parent="World" unique_id=220487581 instance=ExtResource("2_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.8)
 
 [node name="RoseShelf" parent="World" unique_id=1512324241 instance=ExtResource("3_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0, -4.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0, -4.2)
 ingredient = ExtResource("rose")
 
 [node name="LavenderShelf" parent="World" unique_id=910744525 instance=ExtResource("3_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0, -4.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, -4.2)
 ingredient = ExtResource("lavender")
 
 [node name="MintShelf" parent="World" unique_id=1121212817 instance=ExtResource("3_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0, -4.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0, -4.2)
 ingredient = ExtResource("mint")
 
+[node name="JasmineShelf" parent="World" instance=ExtResource("3_shelf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0, -5.9)
+ingredient = ExtResource("jasmine")
+
+[node name="EucalyptusShelf" parent="World" instance=ExtResource("3_shelf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, -5.9)
+ingredient = ExtResource("eucalyptus")
+
+[node name="HoneyShelf" parent="World" instance=ExtResource("3_shelf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0, -5.9)
+ingredient = ExtResource("honey")
+[node name="VanillaShelf" parent="World" instance=ExtResource("3_shelf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -5.9)
+ingredient = ExtResource("vanilla")
+
+[node name="SunflowerShelf" parent="World" instance=ExtResource("3_shelf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0, -5.9)
+ingredient = ExtResource("sunflower")
+
 [node name="RibbonShelf" parent="World" unique_id=669270961 instance=ExtResource("3_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, -4.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, -4.2)
 ingredient = ExtResource("ribbon")
 
 [node name="BottleShelf" parent="World" unique_id=1284498859 instance=ExtResource("3_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 0, -4.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, -4.2)
 ingredient = ExtResource("bottle")
 
 [node name="Workbench" parent="World" unique_id=1154083510 instance=ExtResource("4_workbench")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0, -1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, -4.4)
 
 [node name="CounterCustomer" parent="World" unique_id=2084840035 instance=ExtResource("5_customer")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 1.1)
 
 [node name="TrashBin" parent="World" unique_id=733529345 instance=ExtResource("6_trash")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0, -1.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 0, 2.2)
 
 [node name="HUD" parent="." unique_id=353150521 instance=ExtResource("7_hud")]
