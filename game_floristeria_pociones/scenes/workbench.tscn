@@ -123,14 +123,14 @@ scale = Vector3(0.9, 0.8, 0.9)
 position = Vector3(0, 1.12, 0)
 
 [node name="StateLabel" type="Label3D" parent="."]
-position = Vector3(0, 1.62, 0)
+position = Vector3(0, 1.72, 0.2)
 scale = Vector3(1, 1, 1)
 pixel_size = 0.0035
 fixed_size = false
 font_size = 30
-outline_size = 2
-modulate = Color(1, 0.96, 0.88, 1)
-outline_modulate = Color(0.18, 0.11, 0.08, 0.95)
+outline_size = 3
+modulate = Color(1, 0.99, 0.96, 1)
+outline_modulate = Color(0.02, 0.01, 0.01, 1)
 text = "Mesa de trabajo"
 horizontal_alignment = 1
 
