@@ -209,12 +209,14 @@ mesh = SubResource("BoxMesh_bow")
 material_override = SubResource("Material_bow")
 
 [node name="OrderLabel" type="Label3D" parent="."]
-position = Vector3(0, 2.55, 0.65)
+position = Vector3(0, 2.62, 0.65)
 scale = Vector3(1, 1, 1)
 pixel_size = 0.0035
 fixed_size = false
 font_size = 30
-outline_size = 2
+outline_size = 3
+modulate = Color(1, 0.99, 0.96, 1)
+outline_modulate = Color(0.02, 0.01, 0.01, 1)
 text = "¡Hola!"
 horizontal_alignment = 1
 
@@ -237,11 +239,13 @@ mesh = SubResource("CylinderMesh_cauldron_inner")
 material_override = SubResource("Material_potion")
 
 [node name="CauldronLabel" type="Label3D" parent="Cauldron"]
-position = Vector3(0, 1.35, 0)
+position = Vector3(0, 1.45, 0)
 pixel_size = 0.0035
 fixed_size = false
 font_size = 28
-outline_size = 2
+outline_size = 3
+modulate = Color(1, 0.99, 0.96, 1)
+outline_modulate = Color(0.02, 0.01, 0.01, 1)
 text = "Caldero de pociones"
 horizontal_alignment = 1
 
