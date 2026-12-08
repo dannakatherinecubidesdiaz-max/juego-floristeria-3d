@@ -1,6 +1,6 @@
-[gd_resource type="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="IngredientData" format=3 uid="uid://cpudyyhbrya1j"]
 
-[ext_resource type="Script" path="res://game_floristeria_pociones/scripts/ingredient_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://uc86d2eh6sej" path="res://game_floristeria_pociones/scripts/ingredient_data.gd" id="1_data"]
 
 [resource]
 script = ExtResource("1_data")
