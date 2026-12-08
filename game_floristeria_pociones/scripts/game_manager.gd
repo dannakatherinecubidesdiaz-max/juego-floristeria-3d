@@ -1,15 +1,21 @@
-extends Node
+﻿extends Node
 class_name GameManager
 
 signal state_changed
 
 const MAX_CARRIED_INGREDIENTS: int = 3
+const CLIENTS_PER_LEVEL: int = 5
+const MAX_LEVEL: int = 3
 
 var coins: int = 20
+var points: int = 0
+var current_level: int = 1
+var customers_served_in_level: int = 0
+var total_customers_served: int = 0
 var carried_ingredients: Array[IngredientData] = []
 var finished_product: Dictionary = {}
 var current_order: Dictionary = {}
-var status_message: String = "¡Bienvenida a tu floristería!"
+var status_message: String = "¡Bienvenida a tu floristería! Atiende 5 clientes para subir de nivel."
 var _order_index: int = 0
 
 var _orders: Array[Dictionary] = [
@@ -18,28 +24,71 @@ var _orders: Array[Dictionary] = [
 		"required_kind": "bouquet",
 		"required_tags": PackedStringArray(["floral"]),
 		"required_count": 2,
-		"reward": 8
+		"reward": 8,
+		"min_level": 1
 	},
 	{
 		"prompt_text": "Un perfume para descansar",
 		"required_kind": "potion",
 		"required_tags": PackedStringArray(["calm", "scent", "container"]),
 		"required_count": 3,
-		"reward": 14
+		"reward": 14,
+		"min_level": 1
 	},
 	{
 		"prompt_text": "Un ramo romántico con un detalle",
 		"required_kind": "bouquet",
 		"required_tags": PackedStringArray(["floral", "romantic", "decorative"]),
 		"required_count": 3,
-		"reward": 12
+		"reward": 12,
+		"min_level": 1
+	},
+	{
+		"prompt_text": "Un ramo dulce y aromático",
+		"required_kind": "bouquet",
+		"required_tags": PackedStringArray(["floral", "sweet", "scent"]),
+		"required_count": 3,
+		"reward": 13,
+		"min_level": 1
+	},
+	{
+		"prompt_text": "Un perfume fresco de invernadero",
+		"required_kind": "potion",
+		"required_tags": PackedStringArray(["fresh", "scent", "container"]),
+		"required_count": 3,
+		"reward": 15,
+		"min_level": 2
+	},
+	{
+		"prompt_text": "Un perfume dulce y acogedor",
+		"required_kind": "potion",
+		"required_tags": PackedStringArray(["sweet", "scent", "container"]),
+		"required_count": 3,
+		"reward": 16,
+		"min_level": 2
+	},
+	{
+		"prompt_text": "Un ramo brillante y decorado",
+		"required_kind": "bouquet",
+		"required_tags": PackedStringArray(["floral", "decorative", "bright"]),
+		"required_count": 3,
+		"reward": 18,
+		"min_level": 3
+	},
+	{
+		"prompt_text": "Un perfume alegre con toque floral",
+		"required_kind": "potion",
+		"required_tags": PackedStringArray(["floral", "scent", "container"]),
+		"required_count": 3,
+		"reward": 18,
+		"min_level": 3
 	}
 ]
 
 
 func _ready() -> void:
 	add_to_group("game_manager")
-	current_order = _orders[_order_index].duplicate(true)
+	_pick_order_for_current_level()
 
 
 func add_ingredient(ingredient: IngredientData) -> bool:
@@ -63,6 +112,41 @@ func get_ingredient_pickup_block_reason() -> String:
 	if carried_ingredients.size() >= MAX_CARRIED_INGREDIENTS:
 		return "Llevas 3 ingredientes; deposítalos en la mesa o despeja la mano con la papelera."
 	return ""
+
+
+func is_ingredient_unlocked(ingredient: IngredientData) -> bool:
+	if ingredient == null:
+		return false
+	return current_level >= get_unlock_level_for_ingredient(ingredient)
+
+
+func get_unlock_level_for_ingredient(ingredient: IngredientData) -> int:
+	# Lazo y frasco/envase: SIEMPRE disponibles.
+	match str(ingredient.id):
+		"menta", "rosa", "lavanda", "miel", "lazo_dorado", "frasco_cristal":
+			return 1
+		"vainilla":
+			return 2
+		"girasol":
+			return 3
+		_:
+			# Seguridad: nunca bloquear accesorios/contenedores.
+			if ingredient.category == "accessory" or ingredient.category == "container":
+				return 1
+			if ingredient.tags.has("decorative") or ingredient.tags.has("container"):
+				return 1
+			return 1
+
+
+func get_locked_ingredient_message(ingredient: IngredientData) -> String:
+	if ingredient == null:
+		return "Este ingrediente no está disponible."
+	var unlock_level := get_unlock_level_for_ingredient(ingredient)
+	return "%s está bloqueado. Se desbloquea en el Nivel %d." % [ingredient.display_name, unlock_level]
+
+
+func get_clients_target_for_level() -> int:
+	return CLIENTS_PER_LEVEL
 
 
 func get_order_product_error(product: Dictionary) -> String:
@@ -111,16 +195,24 @@ func _get_required_ingredient_hint(tag: String) -> String:
 	match tag:
 		"container":
 			return "Frasco de cristal"
-		"calm", "scent":
-			return "Lavanda o Menta"
+		"calm":
+			return "Lavanda, Menta, Miel o Vainilla"
+		"scent":
+			return "Lavanda, Menta, Jazmín, Eucalipto o Vainilla"
+		"fresh":
+			return "Menta o Eucalipto"
+		"sweet":
+			return "Miel o Vainilla"
 		"floral":
-			return "Rosa o Lavanda"
+			return "Rosa, Lavanda, Jazmín o Girasol"
 		"romantic":
 			return "Rosa o Lazo dorado"
 		"decorative":
-			return "Lazo dorado"
+			return "Lazo dorado o Girasol"
+		"bright":
+			return "Girasol"
 		_:
-			return "un ingrediente con etiqueta «%s»" % tag
+			return "un ingrediente con etiqueta \"%s\"" % tag
 
 
 func take_ingredients(max_count: int) -> Array[IngredientData]:
@@ -160,15 +252,71 @@ func clear_carried_inventory() -> bool:
 func complete_order() -> void:
 	var reward := int(current_order.get("reward", 0))
 	coins += reward
-	status_message = "¡Pedido entregado! +%d monedas." % reward
+	points += reward
+	total_customers_served += 1
+	customers_served_in_level += 1
+	status_message = "¡Pedido entregado! +%d monedas y +%d puntos." % [reward, reward]
+
+	if current_level < MAX_LEVEL and customers_served_in_level >= CLIENTS_PER_LEVEL:
+		current_level += 1
+		customers_served_in_level = 0
+		var unlocked_name := get_newly_unlocked_ingredient_name(current_level)
+		if unlocked_name.is_empty():
+			status_message += " ¡Subiste al Nivel %d!" % current_level
+		else:
+			status_message += " ¡Subiste al Nivel %d! Desbloqueaste: %s." % [current_level, unlocked_name]
+	elif current_level >= MAX_LEVEL:
+		customers_served_in_level = mini(customers_served_in_level, CLIENTS_PER_LEVEL)
+		status_message += " ¡Ya estás en el nivel máximo!"
+
 	state_changed.emit()
+
+
+func get_newly_unlocked_ingredient_name(level: int) -> String:
+	match level:
+		2:
+			return "Vainilla"
+		3:
+			return "Girasol"
+		_:
+			return ""
 
 
 func advance_order() -> void:
-	_order_index = (_order_index + 1) % _orders.size()
-	current_order = _orders[_order_index].duplicate(true)
-	status_message = "Llegó un nuevo cliente."
+	_pick_order_for_current_level()
+	var progress := "%d/%d" % [customers_served_in_level, get_clients_target_for_level()]
+	if status_message.contains("¡Subiste al Nivel"):
+		# Conserva el aviso de subida/desbloqueo cuando entra el siguiente cliente.
+		if current_level >= MAX_LEVEL:
+			status_message += " Nuevo cliente (Nivel %d, máximo)." % current_level
+		else:
+			status_message += " Nuevo cliente (Nivel %d · Clientes: %s)." % [current_level, progress]
+	elif current_level >= MAX_LEVEL:
+		status_message = "Llegó un nuevo cliente. Nivel %d (máximo) · Puntos: %d." % [current_level, points]
+	else:
+		status_message = "Llegó un nuevo cliente. Nivel %d · Clientes: %s." % [current_level, progress]
 	state_changed.emit()
+
+
+func _pick_order_for_current_level() -> void:
+	var available: Array[Dictionary] = []
+	for order in _orders:
+		if int(order.get("min_level", 1)) <= current_level:
+			available.append(order)
+	if available.is_empty():
+		current_order = _orders[0].duplicate(true)
+		return
+
+	# Evitar repetir el mismo pedido si hay más opciones.
+	var start_index := _order_index % available.size()
+	for offset in range(available.size()):
+		var candidate: Dictionary = available[(start_index + offset) % available.size()]
+		if str(candidate.get("prompt_text", "")) != str(current_order.get("prompt_text", "")) or available.size() == 1:
+			current_order = candidate.duplicate(true)
+			_order_index = (start_index + offset + 1) % maxi(1, available.size())
+			return
+	current_order = available[start_index].duplicate(true)
+	_order_index = (start_index + 1) % maxi(1, available.size())
 
 
 func set_status(message: String) -> void:
