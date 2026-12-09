@@ -14,22 +14,26 @@ var game_manager: GameManager
 func _ready() -> void:
 	add_to_group("interactable")
 	add_to_group("workbench")
+	add_to_group("potion_cauldron")
 	game_manager = get_tree().get_first_node_in_group("game_manager") as GameManager
+	if game_manager != null:
+		game_manager.state_changed.connect(_refresh_station_label)
 	_refresh_station()
 
 
 func interact(player: PlayerController) -> String:
 	if not finished_product.is_empty():
 		if player.get_carried_ingredient_count() > 0:
-			return "La mesa ya tiene un producto terminado. Entrega el producto o despeja tus manos con la papelera antes de recogerlo."
+			return "%s ya tiene un producto terminado. Entrega el producto o despeja tus manos con la papelera antes de recogerlo." \
+				% _get_station_subject()
 		if player.has_finished_product():
-			return "Ya llevas otro producto terminado. Entrégalo o usa la papelera antes de recoger el de la mesa."
+			return "Ya llevas otro producto terminado. Entrégalo o usa la papelera antes de recoger el de la estación."
 		if player.receive_product(finished_product):
 			var product_name: String = str(finished_product.get("display_name", "producto"))
 			finished_product.clear()
 			_refresh_station()
 			return "Guardaste %s en la mano." % product_name
-		return "No se pudo recoger el producto de la mesa."
+		return "No se pudo recoger el producto de la estación."
 
 	if player.has_finished_product():
 		return "Ya llevas un producto terminado. Entrégalo al cliente o usa la papelera antes de seguir preparando."
@@ -42,7 +46,8 @@ func interact(player: PlayerController) -> String:
 		var transfer_count: int = mini(carried_count, free_slots)
 		var transferred: Array[IngredientData] = player.transfer_ingredients(transfer_count)
 		if transferred.is_empty():
-			return "No se pudieron depositar los ingredientes en la mesa."
+			return "No se pudieron depositar los ingredientes en %s." \
+				% _get_station_subject().to_lower()
 		stored_ingredients.append_array(transferred)
 		_refresh_station()
 		if stored_ingredients.size() == MAX_INGREDIENTS and _can_craft_product():
@@ -98,8 +103,12 @@ func _can_craft_product() -> bool:
 
 
 func _get_recipe_feedback() -> String:
+	var station_subject := _get_station_subject()
 	if stored_ingredients.is_empty():
-		return "La mesa está vacía. Recoge ingredientes de los estantes y deposítalos aquí."
+		var empty_feedback := "%s está vacía." % station_subject
+		if station_subject == "El caldero":
+			empty_feedback = "El caldero está vacío."
+		return "%s Recoge ingredientes de los estantes y deposítalos aquí." % empty_feedback
 	if game_manager == null:
 		return "No se pudo consultar el pedido; no se fabricó el producto."
 
@@ -108,17 +117,35 @@ func _get_recipe_feedback() -> String:
 		return "La receta cumple el pedido (%d/%d ingredientes). Interactúa de nuevo para confirmar o añade otro ingrediente (máximo %d)." \
 			% [stored_ingredients.size(), MAX_INGREDIENTS, MAX_INGREDIENTS]
 	if stored_ingredients.size() < MAX_INGREDIENTS:
-		return "%s La mesa tiene %d/%d ingredientes; añade los ingredientes indicados o continúa la mezcla." \
-			% [product_error, stored_ingredients.size(), MAX_INGREDIENTS]
-	return "%s La mesa está llena (%d/%d); vacíala en la papelera para empezar de nuevo." \
-		% [product_error, MAX_INGREDIENTS, MAX_INGREDIENTS]
+		return "%s %s tiene %d/%d ingredientes; añade los ingredientes indicados o continúa la mezcla." \
+			% [product_error, station_subject, stored_ingredients.size(), MAX_INGREDIENTS]
+	var full_feedback := "%s está llena" % station_subject
+	if station_subject == "El caldero":
+		full_feedback = "El caldero está lleno"
+	return "%s %s (%d/%d); despeja sus ingredientes con la papelera para empezar de nuevo." \
+		% [product_error, full_feedback, MAX_INGREDIENTS, MAX_INGREDIENTS]
 
 
-func _product_has_ribbon() -> bool:
-	for ingredient in stored_ingredients:
-		if str(ingredient.id) == "lazo_dorado" or ingredient.category == "accessory" or ingredient.tags.has("decorative_ribbon"):
-			return true
-	return false
+func get_station_title() -> String:
+	if game_manager == null:
+		return "Estación de elaboración"
+	match str(game_manager.current_order.get("required_kind", "")):
+		"potion":
+			return "Caldero de pociones"
+		"perfume":
+			return "Mesa de perfumes"
+		_:
+			return "Mesa de ramos"
+
+
+func _get_station_subject() -> String:
+	match get_station_title():
+		"Caldero de pociones":
+			return "El caldero"
+		"Mesa de perfumes":
+			return "La estación de perfumes"
+		_:
+			return "La mesa"
 
 
 func _build_product() -> Dictionary:
@@ -143,12 +170,19 @@ func _build_product() -> Dictionary:
 	mixed_color /= float(maxi(1, stored_ingredients.size()))
 	mixed_color.a = 1.0
 
-	# Lógica de juego (preserva pedidos): contenedor => poción/perfume, sin contenedor => ramo.
-	# Visual (pedido del usuario): con lazo => ramo; sin lazo => poción/perfume.
-	var gameplay_kind := "potion" if has_container else "bouquet"
-	var visual_kind := "bouquet" if has_ribbon else "potion"
-	# El nombre acompaña el aspecto visual solicitado.
-	var display_name := "Ramo personalizado" if visual_kind == "bouquet" else "Perfume artesanal"
+	# El frasco habilita los productos embotellados; el pedido distingue perfume de poción.
+	var gameplay_kind := "bouquet"
+	if has_container:
+		gameplay_kind = "perfume" if game_manager != null \
+			and str(game_manager.current_order.get("required_kind", "")) == "perfume" \
+			else "potion"
+	var visual_kind := gameplay_kind
+	var display_name := "Ramo personalizado"
+	match gameplay_kind:
+		"potion":
+			display_name = "Poción artesanal"
+		"perfume":
+			display_name = "Perfume artesanal"
 	return {
 		"display_name": display_name,
 		"kind": gameplay_kind,
@@ -179,24 +213,28 @@ func _refresh_station() -> void:
 		if visual_kind == "bouquet":
 			_build_bouquet_visual(product_color)
 		else:
-			_build_potion_visual(product_color)
-		state_label.text = get_contents_summary()
-		return
+			_build_bottle_visual(product_color)
+	elif not stored_ingredients.is_empty():
+		var is_bottled_product_order := (
+			game_manager != null
+			and str(game_manager.current_order.get("required_kind", "")) in ["potion", "perfume"]
+		)
+		if is_bottled_product_order:
+			_build_bottle_preview()
+		else:
+			_build_bouquet_preview()
+	_refresh_station_label()
 
-	if stored_ingredients.is_empty():
-		state_label.text = "Mesa de trabajo\n0/%d ingredientes" % MAX_INGREDIENTS
-		return
 
-	var show_bouquet := _product_has_ribbon()
-	if show_bouquet:
-		_build_bouquet_preview()
+func _refresh_station_label() -> void:
+	if finished_product.is_empty() and stored_ingredients.is_empty():
+		state_label.text = "%s\n0/%d ingredientes" % [get_station_title(), MAX_INGREDIENTS]
 	else:
-		_build_potion_preview()
-	state_label.text = get_contents_summary()
+		state_label.text = "%s\n%s" % [get_station_title(), get_contents_summary()]
 
 
 func _build_bouquet_preview() -> void:
-	# Show a bouquet-in-progress when a ribbon is present (with or before other ingredients).
+	# Show a bouquet-in-progress for bouquet orders.
 	var flower_ingredients: Array[IngredientData] = []
 	for ingredient in stored_ingredients:
 		if ingredient.category != "accessory":
@@ -233,11 +271,11 @@ func _build_bouquet_preview() -> void:
 	_add_leaf_cluster(Vector3(0.14, -0.03, -0.02))
 
 	# Wrap
-	var wrap := CylinderMesh.new()
-	wrap.top_radius = 0.18
-	wrap.bottom_radius = 0.08
-	wrap.height = 0.26
-	_add_slot_mesh(wrap, Color(0.9, 0.82, 0.66, 0.95), Vector3(0, -0.18, 0), true, Vector3.ONE, 0.75)
+	var wrapping_mesh := CylinderMesh.new()
+	wrapping_mesh.top_radius = 0.18
+	wrapping_mesh.bottom_radius = 0.08
+	wrapping_mesh.height = 0.26
+	_add_slot_mesh(wrapping_mesh, Color(0.9, 0.82, 0.66, 0.95), Vector3(0, -0.18, 0), true, Vector3.ONE, 0.75)
 	var wrap_band := TorusMesh.new()
 	wrap_band.inner_radius = 0.03
 	wrap_band.outer_radius = 0.12
@@ -247,8 +285,8 @@ func _build_bouquet_preview() -> void:
 	_add_ribbon_knot(Color(0.95, 0.77, 0.2), Vector3(0, -0.05, 0.12))
 
 
-func _build_potion_preview() -> void:
-	# Show a potion/perfume-in-progress (never bouquet) when there is no ribbon.
+func _build_bottle_preview() -> void:
+	# Show a bottle-in-progress for potion and perfume orders.
 	var mix_color := _mix_stored_color()
 	var has_container := false
 	for ingredient in stored_ingredients:
@@ -318,11 +356,11 @@ func _build_bouquet_visual(product_color: Color) -> void:
 	_add_leaf_cluster(Vector3(-0.16, -0.02, 0.03))
 	_add_leaf_cluster(Vector3(0.15, -0.04, -0.03))
 	# wrap
-	var wrap := CylinderMesh.new()
-	wrap.top_radius = 0.2
-	wrap.bottom_radius = 0.09
-	wrap.height = 0.28
-	_add_slot_mesh(wrap, Color(0.92, 0.84, 0.68, 0.96), Vector3(0, -0.2, 0), true, Vector3.ONE, 0.75)
+	var wrapping_mesh := CylinderMesh.new()
+	wrapping_mesh.top_radius = 0.2
+	wrapping_mesh.bottom_radius = 0.09
+	wrapping_mesh.height = 0.28
+	_add_slot_mesh(wrapping_mesh, Color(0.92, 0.84, 0.68, 0.96), Vector3(0, -0.2, 0), true, Vector3.ONE, 0.75)
 	var band := TorusMesh.new()
 	band.inner_radius = 0.03
 	band.outer_radius = 0.13
@@ -331,8 +369,8 @@ func _build_bouquet_visual(product_color: Color) -> void:
 	_add_ribbon_knot(Color(0.96, 0.78, 0.22), Vector3(0, -0.05, 0.14))
 
 
-func _build_potion_visual(product_color: Color) -> void:
-	# Finished perfume/potion bottle (no flowers)
+func _build_bottle_visual(product_color: Color) -> void:
+	# Finished potion or perfume bottle (no flowers)
 	var body := CylinderMesh.new()
 	body.top_radius = 0.17
 	body.bottom_radius = 0.23
