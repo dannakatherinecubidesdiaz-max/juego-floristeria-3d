@@ -3,6 +3,18 @@ class_name PlayerController
 
 const MOVE_SPEED: float = 4.2
 const ACCELERATION: float = 18.0
+const CAMERA_HEIGHT: float = 3.25
+const CAMERA_TARGET_HEIGHT: float = 0.9
+const CAMERA_BACK_OFFSET: float = 5.7
+const CAMERA_X_LIMIT: float = 11.4
+const CAMERA_Z_LIMIT: float = 8.2
+const EXTERIOR_CAMERA_START_Z: float = 9.15
+const EXTERIOR_CAMERA_END_Z: float = 10.5
+const EXTERIOR_CAMERA_HEIGHT: float = 7.0
+const EXTERIOR_CAMERA_TARGET_HEIGHT: float = 1.6
+const EXTERIOR_CAMERA_TARGET_Z_OFFSET: float = -4.0
+const EXTERIOR_CAMERA_TARGET_MIN_Z: float = 9.5
+const EXTERIOR_CAMERA_BACK_OFFSET: float = 15.0
 
 @onready var interaction_ray: RayCast3D = $InteractionRay
 @onready var camera_rig: Node3D = $CameraRig
@@ -55,8 +67,8 @@ func _ready() -> void:
 	_ensure_input_actions()
 	game_manager = get_tree().get_first_node_in_group("game_manager") as GameManager
 	camera_rig.top_level = true
-	_cam_target = global_position + Vector3(0.0, 0.75, 0.0)
-	camera_rig.global_position = global_position + Vector3(0.0, 7.2, 8.5)
+	_cam_target = global_position + Vector3(0.0, CAMERA_TARGET_HEIGHT, 0.0)
+	camera_rig.global_position = _get_desired_camera_position()
 	camera_rig.look_at(_cam_target, Vector3.UP)
 	shop_camera.make_current()
 	_cache_pose()
@@ -175,14 +187,41 @@ func _update_walk_animation(delta: float) -> void:
 
 
 func _update_camera(delta: float) -> void:
-	var desired_target := global_position + Vector3(0.0, 0.75, 0.0)
-	var desired_position := global_position + Vector3(0.0, 7.2, 8.5)
+	var interior_target := global_position + Vector3(0.0, CAMERA_TARGET_HEIGHT, 0.0)
+	var exterior_target := Vector3(
+		global_position.x * 0.35,
+		global_position.y + EXTERIOR_CAMERA_TARGET_HEIGHT,
+		maxf(
+			EXTERIOR_CAMERA_TARGET_MIN_Z,
+			global_position.z + EXTERIOR_CAMERA_TARGET_Z_OFFSET
+		)
+	)
+	var desired_target := interior_target.lerp(exterior_target, _get_exterior_camera_weight())
+	var desired_position := _get_desired_camera_position()
 	var t := 1.0 - exp(-6.0 * delta)
 	_cam_target = _cam_target.lerp(desired_target, t)
 	camera_rig.global_position = camera_rig.global_position.lerp(desired_position, t)
 	var look_dir := _cam_target - camera_rig.global_position
 	if look_dir.length_squared() > 0.001:
 		camera_rig.look_at(_cam_target, Vector3.UP)
+
+
+func _get_desired_camera_position() -> Vector3:
+	var interior_position := Vector3(
+		clampf(global_position.x, -CAMERA_X_LIMIT, CAMERA_X_LIMIT),
+		global_position.y + CAMERA_HEIGHT,
+		clampf(global_position.z + CAMERA_BACK_OFFSET, -CAMERA_Z_LIMIT, CAMERA_Z_LIMIT)
+	)
+	var exterior_position := Vector3(
+		global_position.x * 0.25,
+		global_position.y + EXTERIOR_CAMERA_HEIGHT,
+		global_position.z + EXTERIOR_CAMERA_BACK_OFFSET
+	)
+	return interior_position.lerp(exterior_position, _get_exterior_camera_weight())
+
+
+func _get_exterior_camera_weight() -> float:
+	return smoothstep(EXTERIOR_CAMERA_START_Z, EXTERIOR_CAMERA_END_Z, global_position.z)
 
 
 func can_receive_ingredient() -> bool:
@@ -311,11 +350,11 @@ func _add_hand_bouquet(tint: Color) -> void:
 		petal.radius = 0.045
 		petal.height = 0.09
 		_add_hand_mesh(petal, tint.lerp(Color(1.0, 0.88, 0.84), i * 0.08), offsets[i], Vector3(1.0, 0.75, 1.0))
-	var wrap := CylinderMesh.new()
-	wrap.top_radius = 0.07
-	wrap.bottom_radius = 0.035
-	wrap.height = 0.12
-	_add_hand_mesh(wrap, Color(0.92, 0.84, 0.68, 0.95), Vector3(0, -0.1, 0), Vector3.ONE, true, 0.75)
+	var bouquet_wrap := CylinderMesh.new()
+	bouquet_wrap.top_radius = 0.07
+	bouquet_wrap.bottom_radius = 0.035
+	bouquet_wrap.height = 0.12
+	_add_hand_mesh(bouquet_wrap, Color(0.92, 0.84, 0.68, 0.95), Vector3(0, -0.1, 0), Vector3.ONE, true, 0.75)
 	var knot := SphereMesh.new()
 	knot.radius = 0.02
 	knot.height = 0.04
