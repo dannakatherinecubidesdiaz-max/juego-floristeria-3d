@@ -16,7 +16,9 @@ var carried_ingredients: Array[IngredientData] = []
 var finished_product: Dictionary = {}
 var current_order: Dictionary = {}
 var status_message: String = "¡Bienvenida a tu floristería! Atiende 5 clientes para subir de nivel."
-var _order_index: int = 0
+var _order_cycle_level: int = 1
+var _order_cycle_index: int = 0
+var _order_index_by_kind: Dictionary = {"bouquet": 0, "potion": 0, "perfume": 0}
 
 var _orders: Array[Dictionary] = [
 	{
@@ -28,12 +30,20 @@ var _orders: Array[Dictionary] = [
 		"min_level": 1
 	},
 	{
-		"prompt_text": "Un perfume para descansar",
+		"prompt_text": "Un perfume floral y romántico",
+		"required_kind": "perfume",
+		"required_tags": PackedStringArray(["floral", "romantic", "scent", "container"]),
+		"required_count": 3,
+		"reward": 12,
+		"min_level": 1
+	},
+	{
+		"prompt_text": "Una poción para descansar",
 		"required_kind": "potion",
 		"required_tags": PackedStringArray(["calm", "scent", "container"]),
 		"required_count": 3,
 		"reward": 14,
-		"min_level": 1
+		"min_level": 2
 	},
 	{
 		"prompt_text": "Un ramo romántico con un detalle",
@@ -52,7 +62,7 @@ var _orders: Array[Dictionary] = [
 		"min_level": 1
 	},
 	{
-		"prompt_text": "Un perfume fresco de invernadero",
+		"prompt_text": "Una poción fresca de invernadero",
 		"required_kind": "potion",
 		"required_tags": PackedStringArray(["fresh", "scent", "container"]),
 		"required_count": 3,
@@ -60,11 +70,19 @@ var _orders: Array[Dictionary] = [
 		"min_level": 2
 	},
 	{
-		"prompt_text": "Un perfume dulce y acogedor",
+		"prompt_text": "Una poción dulce y acogedora",
 		"required_kind": "potion",
 		"required_tags": PackedStringArray(["sweet", "scent", "container"]),
 		"required_count": 3,
 		"reward": 16,
+		"min_level": 2
+	},
+	{
+		"prompt_text": "Un perfume dulce de vainilla",
+		"required_kind": "perfume",
+		"required_tags": PackedStringArray(["sweet", "scent", "container"]),
+		"required_count": 3,
+		"reward": 17,
 		"min_level": 2
 	},
 	{
@@ -76,11 +94,35 @@ var _orders: Array[Dictionary] = [
 		"min_level": 3
 	},
 	{
-		"prompt_text": "Un perfume alegre con toque floral",
+		"prompt_text": "Un perfume brillante de girasol",
+		"required_kind": "perfume",
+		"required_tags": PackedStringArray(["floral", "bright", "scent", "container"]),
+		"required_count": 3,
+		"reward": 20,
+		"min_level": 3
+	},
+	{
+		"prompt_text": "Una poción floral alegre",
 		"required_kind": "potion",
 		"required_tags": PackedStringArray(["floral", "scent", "container"]),
 		"required_count": 3,
 		"reward": 18,
+		"min_level": 3
+	},
+	{
+		"prompt_text": "Una poción herbal de menta y eucalipto",
+		"required_kind": "potion",
+		"required_tags": PackedStringArray(["calm", "fresh", "scent", "container"]),
+		"required_count": 3,
+		"reward": 20,
+		"min_level": 3
+	},
+	{
+		"prompt_text": "Una poción de vainilla y lavanda",
+		"required_kind": "potion",
+		"required_tags": PackedStringArray(["sweet", "calm", "scent", "container"]),
+		"required_count": 3,
+		"reward": 22,
 		"min_level": 3
 	}
 ]
@@ -181,9 +223,15 @@ func get_order_product_error(product: Dictionary) -> String:
 
 	var product_kind: String = str(product.get("kind", ""))
 	if product_kind != required_kind:
-		if required_kind == "bouquet":
-			return "El pedido requiere un ramo; quita el frasco o vacía la mesa y empieza de nuevo."
-		return "El pedido requiere un perfume; añade un Frasco de cristal a la mezcla."
+		match required_kind:
+			"bouquet":
+				return "El pedido requiere un ramo; quita el frasco o vacía la mesa y empieza de nuevo."
+			"potion":
+				return "El pedido requiere una poción; añade un Frasco de cristal a la mezcla."
+			"perfume":
+				return "El pedido requiere un perfume; añade un Frasco de cristal a la mezcla."
+			_:
+				return "El tipo de producto no coincide con el pedido."
 	if ingredient_count < required_count:
 		return "Faltan ingredientes: llevas %d de %d como mínimo." % [
 			ingredient_count, required_count
@@ -299,24 +347,91 @@ func advance_order() -> void:
 
 
 func _pick_order_for_current_level() -> void:
+	if current_level != _order_cycle_level:
+		_order_cycle_level = current_level
+		_order_cycle_index = 0
+		_order_index_by_kind = {"bouquet": 0, "potion": 0, "perfume": 0}
+
 	var available: Array[Dictionary] = []
+	var current_level_bouquets: Array[Dictionary] = []
+	var previous_bouquets: Array[Dictionary] = []
+	var current_level_potions: Array[Dictionary] = []
+	var previous_potions: Array[Dictionary] = []
+	var current_level_perfumes: Array[Dictionary] = []
+	var previous_perfumes: Array[Dictionary] = []
 	for order in _orders:
-		if int(order.get("min_level", 1)) <= current_level:
-			available.append(order)
+		var min_level := int(order.get("min_level", 1))
+		if min_level > current_level:
+			continue
+		available.append(order)
+		match str(order.get("required_kind", "")):
+			"bouquet":
+				if min_level == current_level:
+					current_level_bouquets.append(order)
+				else:
+					previous_bouquets.append(order)
+			"potion":
+				if min_level == current_level:
+					current_level_potions.append(order)
+				else:
+					previous_potions.append(order)
+			"perfume":
+				if min_level == current_level:
+					current_level_perfumes.append(order)
+				else:
+					previous_perfumes.append(order)
 	if available.is_empty():
 		current_order = _orders[0].duplicate(true)
 		return
 
-	# Evitar repetir el mismo pedido si hay más opciones.
-	var start_index := _order_index % available.size()
-	for offset in range(available.size()):
-		var candidate: Dictionary = available[(start_index + offset) % available.size()]
-		if str(candidate.get("prompt_text", "")) != str(current_order.get("prompt_text", "")) or available.size() == 1:
+	var bouquet_orders := current_level_bouquets
+	bouquet_orders.append_array(previous_bouquets)
+	var potion_orders := current_level_potions
+	potion_orders.append_array(previous_potions)
+	var perfume_orders := current_level_perfumes
+	perfume_orders.append_array(previous_perfumes)
+	var required_kind := "bouquet"
+	match current_level:
+		1:
+			match _order_cycle_index % CLIENTS_PER_LEVEL:
+				1, 3:
+					required_kind = "perfume"
+		2:
+			match _order_cycle_index % CLIENTS_PER_LEVEL:
+				0, 3:
+					required_kind = "potion"
+				2:
+					required_kind = "perfume"
+		_:
+			match _order_cycle_index % CLIENTS_PER_LEVEL:
+				1, 3:
+					required_kind = "potion"
+				2:
+					required_kind = "perfume"
+
+	var selected_orders: Array[Dictionary] = bouquet_orders
+	match required_kind:
+		"potion":
+			selected_orders = potion_orders
+		"perfume":
+			selected_orders = perfume_orders
+	if selected_orders.is_empty():
+		selected_orders = available
+		required_kind = str(selected_orders[0].get("required_kind", "bouquet"))
+
+	var start_index := int(_order_index_by_kind.get(required_kind, 0)) % selected_orders.size()
+	var current_prompt := str(current_order.get("prompt_text", ""))
+	for offset in range(selected_orders.size()):
+		var candidate_index := (start_index + offset) % selected_orders.size()
+		var candidate: Dictionary = selected_orders[candidate_index]
+		if str(candidate.get("prompt_text", "")) != current_prompt or selected_orders.size() == 1:
 			current_order = candidate.duplicate(true)
-			_order_index = (start_index + offset + 1) % maxi(1, available.size())
+			_order_index_by_kind[required_kind] = (candidate_index + 1) % selected_orders.size()
+			_order_cycle_index += 1
 			return
-	current_order = available[start_index].duplicate(true)
-	_order_index = (start_index + 1) % maxi(1, available.size())
+	current_order = selected_orders[start_index].duplicate(true)
+	_order_index_by_kind[required_kind] = (start_index + 1) % selected_orders.size()
+	_order_cycle_index += 1
 
 
 func set_status(message: String) -> void:
