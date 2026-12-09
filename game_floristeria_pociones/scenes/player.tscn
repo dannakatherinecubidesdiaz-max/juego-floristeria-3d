@@ -296,4 +296,4 @@ collide_with_bodies = false
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig"]
 current = true
-fov = 48.0
+fov = 60.0
