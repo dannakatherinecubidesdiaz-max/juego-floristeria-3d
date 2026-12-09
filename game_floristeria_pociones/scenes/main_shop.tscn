@@ -26,11 +26,88 @@ ambient_light_color = Color(1, 0.9, 0.8, 1)
 ambient_light_energy = 0.68
 tonemap_mode = 3
 
+[sub_resource type="StandardMaterial3D" id="GreenhouseWoodMaterial"]
+albedo_color = Color(0.39, 0.24, 0.14, 1)
+roughness = 0.86
+
+[sub_resource type="BoxMesh" id="GreenhouseBeamMesh"]
+size = Vector3(0.2, 1, 0.22)
+
+[sub_resource type="BoxMesh" id="GreenhousePurlinMesh"]
+size = Vector3(0.16, 0.16, 17.6)
+
+[sub_resource type="StandardMaterial3D" id="GreenhouseGlassMaterial"]
+transparency = 1
+albedo_color = Color(0.74, 0.88, 0.94, 0.16)
+roughness = 0.16
+
+[sub_resource type="BoxMesh" id="GreenhouseGlassPaneMesh"]
+size = Vector3(1, 0.035, 5.5)
+
+[sub_resource type="StandardMaterial3D" id="GreenhouseCordMaterial"]
+albedo_color = Color(0.27, 0.22, 0.16, 1)
+roughness = 0.92
+
+[sub_resource type="CylinderMesh" id="GreenhouseCordMesh"]
+top_radius = 0.014
+bottom_radius = 0.014
+height = 1.0
+radial_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="GreenhouseBulbMaterial"]
+albedo_color = Color(1, 0.78, 0.43, 1)
+roughness = 0.32
+emission_enabled = true
+emission = Color(1, 0.58, 0.22, 1)
+emission_energy_multiplier = 1.1
+
+[sub_resource type="SphereMesh" id="GreenhouseBulbMesh"]
+radius = 0.065
+height = 0.13
+radial_segments = 8
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="VineStemMaterial"]
+albedo_color = Color(0.28, 0.42, 0.2, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="VineStemMesh"]
+top_radius = 0.03
+bottom_radius = 0.04
+height = 1.7
+
+[sub_resource type="StandardMaterial3D" id="VineLeafMaterial"]
+albedo_color = Color(0.24, 0.58, 0.3, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="VineLeafMesh"]
+radius = 0.14
+height = 0.28
+
+[sub_resource type="StandardMaterial3D" id="VineLeafMaterial2"]
+albedo_color = Color(0.36, 0.7, 0.36, 1)
+roughness = 0.9
+
 [sub_resource type="StandardMaterial3D" id="GrassGroundMaterial"]
 albedo_color = Color(0.34, 0.52, 0.28, 1)
 
 [sub_resource type="BoxMesh" id="GrassGroundMesh"]
 size = Vector3(70, 0.12, 70)
+
+[sub_resource type="BoxShape3D" id="ExteriorWalkwayShape"]
+size = Vector3(9, 0.3, 5.2)
+
+[sub_resource type="BoxShape3D" id="ExteriorEntryRampShape"]
+size = Vector3(9, 0.3, 0.8)
+
+[sub_resource type="BoxMesh" id="ExteriorEntryRampMesh"]
+size = Vector3(9, 0.3, 0.8)
+
+[sub_resource type="BoxShape3D" id="ExteriorSideBoundaryShape"]
+size = Vector3(0.3, 2.4, 6)
+
+[sub_resource type="BoxShape3D" id="ExteriorFrontBoundaryShape"]
+size = Vector3(9.3, 2.4, 0.3)
 
 [sub_resource type="StandardMaterial3D" id="GrassTuftMat"]
 albedo_color = Color(0.33, 0.6, 0.28, 1)
@@ -143,7 +220,7 @@ size = Vector3(3, 0.045, 0.18)
 size = Vector3(24, 3.6, 0.35)
 
 [sub_resource type="StandardMaterial3D" id="WallMaterial"]
-albedo_color = Color(0.87, 0.8, 0.7, 1)
+albedo_color = Color(0.87, 0.61, 0.52, 1)
 roughness = 0.94
 
 [sub_resource type="BoxMesh" id="BackWallMesh"]
@@ -160,7 +237,7 @@ size = Vector3(11, 3.6, 0.35)
 
 [sub_resource type="StandardMaterial3D" id="FrontWallMaterial"]
 cull_mode = 1
-albedo_color = Color(0.87, 0.8, 0.7, 1)
+albedo_color = Color(0.87, 0.61, 0.52, 1)
 roughness = 0.94
 
 [sub_resource type="BoxMesh" id="FrontSideOuterMesh"]
@@ -219,27 +296,6 @@ roughness = 0.4
 [sub_resource type="SphereMesh" id="DoorHandleMesh"]
 radius = 0.09
 height = 0.18
-
-[sub_resource type="StandardMaterial3D" id="VineStemMaterial"]
-albedo_color = Color(0.28, 0.42, 0.2, 1)
-roughness = 0.9
-
-[sub_resource type="CylinderMesh" id="VineStemMesh"]
-top_radius = 0.03
-bottom_radius = 0.04
-height = 1.7
-
-[sub_resource type="StandardMaterial3D" id="VineLeafMaterial"]
-albedo_color = Color(0.24, 0.58, 0.3, 1)
-roughness = 0.9
-
-[sub_resource type="SphereMesh" id="VineLeafMesh"]
-radius = 0.14
-height = 0.28
-
-[sub_resource type="StandardMaterial3D" id="VineLeafMaterial2"]
-albedo_color = Color(0.36, 0.7, 0.36, 1)
-roughness = 0.9
 
 [sub_resource type="StandardMaterial3D" id="DaffodilYellowMaterial"]
 albedo_color = Color(1, 0.86, 0.18, 1)
@@ -672,12 +728,471 @@ script = ExtResource("1_manager")
 
 [node name="World" type="Node3D" parent="." unique_id=1193912880]
 
+[node name="GreenhouseRoof" type="Node3D" parent="World" unique_id=1589656314]
+
+[node name="FrontArch" type="Node3D" parent="World/GreenhouseRoof" unique_id=246638932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8.9)
+
+[node name="ArchBeamLeftOuter" type="MeshInstance3D" parent="World/GreenhouseRoof/FrontArch" unique_id=1681755069]
+transform = Transform3D(0.2962809, 3.9350154, 0, -0.95510083, 1.2206773, 0, 0, 0, 1, -9.833, 4.311, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamLeftMiddle" type="MeshInstance3D" parent="World/GreenhouseRoof/FrontArch" unique_id=125860379]
+transform = Transform3D(0.1837463, 3.9328778, 0, -0.9829737, 0.73516893, 0, 0, 0, 1, -5.9, 5.289, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamLeftInner" type="MeshInstance3D" parent="World/GreenhouseRoof/FrontArch" unique_id=1230132473]
+transform = Transform3D(0.061757058, 3.9334774, 0, -0.9980912, 0.24338457, 0, 0, 0, 1, -1.966, 5.778, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamRightInner" type="MeshInstance3D" parent="World/GreenhouseRoof/FrontArch" unique_id=1621942693]
+transform = Transform3D(-0.062163584, 3.933378, 0, -0.99806595, -0.24498668, 0, 0, 0, 1, 1.966, 5.778, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamRightMiddle" type="MeshInstance3D" parent="World/GreenhouseRoof/FrontArch" unique_id=912816462]
+transform = Transform3D(-0.18414676, 3.9325778, 0, -0.9828988, -0.73677117, 0, 0, 0, 1, 5.9, 5.289, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamRightOuter" type="MeshInstance3D" parent="World/GreenhouseRoof/FrontArch" unique_id=50900867]
+transform = Transform3D(-0.29666987, 3.9345179, 0, -0.9549801, -1.2222798, 0, 0, 0, 1, 9.833, 4.311, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="MiddleFrontArch" type="Node3D" parent="World/GreenhouseRoof" unique_id=529420658]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.967)
+
+[node name="ArchBeamLeftOuter" type="MeshInstance3D" parent="World/GreenhouseRoof/MiddleFrontArch" unique_id=980728748]
+transform = Transform3D(0.2962809, 3.9350154, 0, -0.95510083, 1.2206773, 0, 0, 0, 1, -9.833, 4.311, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamLeftMiddle" type="MeshInstance3D" parent="World/GreenhouseRoof/MiddleFrontArch" unique_id=1273945976]
+transform = Transform3D(0.1837463, 3.9328778, 0, -0.9829737, 0.73516893, 0, 0, 0, 1, -5.9, 5.289, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamLeftInner" type="MeshInstance3D" parent="World/GreenhouseRoof/MiddleFrontArch" unique_id=1148672754]
+transform = Transform3D(0.061757058, 3.9334774, 0, -0.9980912, 0.24338457, 0, 0, 0, 1, -1.966, 5.778, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamRightInner" type="MeshInstance3D" parent="World/GreenhouseRoof/MiddleFrontArch" unique_id=959131594]
+transform = Transform3D(-0.062163584, 3.933378, 0, -0.99806595, -0.24498668, 0, 0, 0, 1, 1.966, 5.778, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamRightMiddle" type="MeshInstance3D" parent="World/GreenhouseRoof/MiddleFrontArch" unique_id=1801187933]
+transform = Transform3D(-0.18414676, 3.9325778, 0, -0.9828988, -0.73677117, 0, 0, 0, 1, 5.9, 5.289, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamRightOuter" type="MeshInstance3D" parent="World/GreenhouseRoof/MiddleFrontArch" unique_id=1051236672]
+transform = Transform3D(-0.29666987, 3.9345179, 0, -0.9549801, -1.2222798, 0, 0, 0, 1, 9.833, 4.311, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="MiddleBackArch" type="Node3D" parent="World/GreenhouseRoof" unique_id=1458954753]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.967)
+
+[node name="ArchBeamLeftOuter" type="MeshInstance3D" parent="World/GreenhouseRoof/MiddleBackArch" unique_id=1528879190]
+transform = Transform3D(0.2962809, 3.9350154, 0, -0.95510083, 1.2206773, 0, 0, 0, 1, -9.833, 4.311, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamLeftMiddle" type="MeshInstance3D" parent="World/GreenhouseRoof/MiddleBackArch" unique_id=1588363660]
+transform = Transform3D(0.1837463, 3.9328778, 0, -0.9829737, 0.73516893, 0, 0, 0, 1, -5.9, 5.289, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamLeftInner" type="MeshInstance3D" parent="World/GreenhouseRoof/MiddleBackArch" unique_id=580085955]
+transform = Transform3D(0.061757058, 3.9334774, 0, -0.9980912, 0.24338457, 0, 0, 0, 1, -1.966, 5.778, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamRightInner" type="MeshInstance3D" parent="World/GreenhouseRoof/MiddleBackArch" unique_id=1998793514]
+transform = Transform3D(-0.062163584, 3.933378, 0, -0.99806595, -0.24498668, 0, 0, 0, 1, 1.966, 5.778, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamRightMiddle" type="MeshInstance3D" parent="World/GreenhouseRoof/MiddleBackArch" unique_id=827991530]
+transform = Transform3D(-0.18414676, 3.9325778, 0, -0.9828988, -0.73677117, 0, 0, 0, 1, 5.9, 5.289, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamRightOuter" type="MeshInstance3D" parent="World/GreenhouseRoof/MiddleBackArch" unique_id=670793389]
+transform = Transform3D(-0.29666987, 3.9345179, 0, -0.9549801, -1.2222798, 0, 0, 0, 1, 9.833, 4.311, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="BackArch" type="Node3D" parent="World/GreenhouseRoof" unique_id=141491067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8.9)
+
+[node name="ArchBeamLeftOuter" type="MeshInstance3D" parent="World/GreenhouseRoof/BackArch" unique_id=1843413188]
+transform = Transform3D(0.2962809, 3.9350154, 0, -0.95510083, 1.2206773, 0, 0, 0, 1, -9.833, 4.311, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamLeftMiddle" type="MeshInstance3D" parent="World/GreenhouseRoof/BackArch" unique_id=1587690503]
+transform = Transform3D(0.1837463, 3.9328778, 0, -0.9829737, 0.73516893, 0, 0, 0, 1, -5.9, 5.289, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamLeftInner" type="MeshInstance3D" parent="World/GreenhouseRoof/BackArch" unique_id=64308358]
+transform = Transform3D(0.061757058, 3.9334774, 0, -0.9980912, 0.24338457, 0, 0, 0, 1, -1.966, 5.778, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamRightInner" type="MeshInstance3D" parent="World/GreenhouseRoof/BackArch" unique_id=588640931]
+transform = Transform3D(-0.062163584, 3.933378, 0, -0.99806595, -0.24498668, 0, 0, 0, 1, 1.966, 5.778, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamRightMiddle" type="MeshInstance3D" parent="World/GreenhouseRoof/BackArch" unique_id=27165728]
+transform = Transform3D(-0.18414676, 3.9325778, 0, -0.9828988, -0.73677117, 0, 0, 0, 1, 5.9, 5.289, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="ArchBeamRightOuter" type="MeshInstance3D" parent="World/GreenhouseRoof/BackArch" unique_id=966463275]
+transform = Transform3D(-0.29666987, 3.9345179, 0, -0.9549801, -1.2222798, 0, 0, 0, 1, 9.833, 4.311, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhouseBeamMesh")
+
+[node name="PurlinWestEave" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=1194072631]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.8, 3.7, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhousePurlinMesh")
+
+[node name="PurlinWestMid" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=1517010610]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.867, 4.922, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhousePurlinMesh")
+
+[node name="PurlinWestInner" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=688164710]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.933, 5.656, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhousePurlinMesh")
+
+[node name="PurlinRidge" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=1724039943]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.9, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhousePurlinMesh")
+
+[node name="PurlinEastInner" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=1900776785]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.933, 5.656, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhousePurlinMesh")
+
+[node name="PurlinEastMid" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=1886780403]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.867, 4.922, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhousePurlinMesh")
+
+[node name="PurlinEastEave" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=484833046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 3.7, 0)
+material_override = SubResource("GreenhouseWoodMaterial")
+mesh = SubResource("GreenhousePurlinMesh")
+
+[node name="GlassPanelWestOuterFront" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=602878226]
+transform = Transform3D(3.7055573, -0.29647538, 0, 1.1503245, 0.9550405, 0, 0, 0, 1, -9.833, 4.441, 5.933)
+material_override = SubResource("GreenhouseGlassMaterial")
+mesh = SubResource("GreenhouseGlassPaneMesh")
+
+[node name="GlassPanelWestMiddleFront" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=1439574272]
+transform = Transform3D(3.69653, -0.1829635, 0, 0.6879428, 0.9831197, 0, 0, 0, 1, -5.9, 5.419, 5.933)
+material_override = SubResource("GreenhouseGlassMaterial")
+mesh = SubResource("GreenhouseGlassPaneMesh")
+
+[node name="GlassPanelWestInnerFront" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=1812189661]
+transform = Transform3D(3.6928911, -0.061960284, 0, 0.22925305, 0.99807864, 0, 0, 0, 1, -1.966, 5.908, 5.933)
+material_override = SubResource("GreenhouseGlassMaterial")
+mesh = SubResource("GreenhouseGlassPaneMesh")
+
+[node name="GlassPanelEastInnerFront" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=1255477848]
+transform = Transform3D(3.6928911, 0.061960284, 0, -0.22925305, 0.99807864, 0, 0, 0, 1, 1.966, 5.908, 5.933)
+material_override = SubResource("GreenhouseGlassMaterial")
+mesh = SubResource("GreenhouseGlassPaneMesh")
+
+[node name="GlassPanelEastMiddleFront" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=1097607894]
+transform = Transform3D(3.69653, 0.1829635, 0, -0.6879428, 0.9831197, 0, 0, 0, 1, 5.9, 5.419, 5.933)
+material_override = SubResource("GreenhouseGlassMaterial")
+mesh = SubResource("GreenhouseGlassPaneMesh")
+
+[node name="GlassPanelEastOuterFront" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=223757105]
+transform = Transform3D(3.7055573, 0.29647538, 0, -1.1503245, 0.9550405, 0, 0, 0, 1, 9.833, 4.441, 5.933)
+material_override = SubResource("GreenhouseGlassMaterial")
+mesh = SubResource("GreenhouseGlassPaneMesh")
+
+[node name="GlassPanelWestOuterMiddle" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=2113800842]
+transform = Transform3D(3.7055573, -0.29647538, 0, 1.1503245, 0.9550405, 0, 0, 0, 1, -9.833, 4.441, 0)
+material_override = SubResource("GreenhouseGlassMaterial")
+mesh = SubResource("GreenhouseGlassPaneMesh")
+
+[node name="GlassPanelWestMiddleMiddle" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=1829982792]
+transform = Transform3D(3.69653, -0.1829635, 0, 0.6879428, 0.9831197, 0, 0, 0, 1, -5.9, 5.419, 0)
+material_override = SubResource("GreenhouseGlassMaterial")
+mesh = SubResource("GreenhouseGlassPaneMesh")
+
+[node name="GlassPanelWestInnerMiddle" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=153227065]
+transform = Transform3D(3.6928911, -0.061960284, 0, 0.22925305, 0.99807864, 0, 0, 0, 1, -1.966, 5.908, 0)
+material_override = SubResource("GreenhouseGlassMaterial")
+mesh = SubResource("GreenhouseGlassPaneMesh")
+
+[node name="GlassPanelEastInnerMiddle" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=1485092583]
+transform = Transform3D(3.6928911, 0.061960284, 0, -0.22925305, 0.99807864, 0, 0, 0, 1, 1.966, 5.908, 0)
+material_override = SubResource("GreenhouseGlassMaterial")
+mesh = SubResource("GreenhouseGlassPaneMesh")
+
+[node name="GlassPanelEastMiddleMiddle" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=647354062]
+transform = Transform3D(3.69653, 0.1829635, 0, -0.6879428, 0.9831197, 0, 0, 0, 1, 5.9, 5.419, 0)
+material_override = SubResource("GreenhouseGlassMaterial")
+mesh = SubResource("GreenhouseGlassPaneMesh")
+
+[node name="GlassPanelEastOuterMiddle" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=1535740336]
+transform = Transform3D(3.7055573, 0.29647538, 0, -1.1503245, 0.9550405, 0, 0, 0, 1, 9.833, 4.441, 0)
+material_override = SubResource("GreenhouseGlassMaterial")
+mesh = SubResource("GreenhouseGlassPaneMesh")
+
+[node name="GlassPanelWestOuterBack" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=372875997]
+transform = Transform3D(3.7055573, -0.29647538, 0, 1.1503245, 0.9550405, 0, 0, 0, 1, -9.833, 4.441, -5.933)
+material_override = SubResource("GreenhouseGlassMaterial")
+mesh = SubResource("GreenhouseGlassPaneMesh")
+
+[node name="GlassPanelWestMiddleBack" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=2041768245]
+transform = Transform3D(3.69653, -0.1829635, 0, 0.6879428, 0.9831197, 0, 0, 0, 1, -5.9, 5.419, -5.933)
+material_override = SubResource("GreenhouseGlassMaterial")
+mesh = SubResource("GreenhouseGlassPaneMesh")
+
+[node name="GlassPanelWestInnerBack" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=950229219]
+transform = Transform3D(3.6928911, -0.061960284, 0, 0.22925305, 0.99807864, 0, 0, 0, 1, -1.966, 5.908, -5.933)
+material_override = SubResource("GreenhouseGlassMaterial")
+mesh = SubResource("GreenhouseGlassPaneMesh")
+
+[node name="GlassPanelEastInnerBack" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=2054405397]
+transform = Transform3D(3.6928911, 0.061960284, 0, -0.22925305, 0.99807864, 0, 0, 0, 1, 1.966, 5.908, -5.933)
+material_override = SubResource("GreenhouseGlassMaterial")
+mesh = SubResource("GreenhouseGlassPaneMesh")
+
+[node name="GlassPanelEastMiddleBack" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=1928544046]
+transform = Transform3D(3.69653, 0.1829635, 0, -0.6879428, 0.9831197, 0, 0, 0, 1, 5.9, 5.419, -5.933)
+material_override = SubResource("GreenhouseGlassMaterial")
+mesh = SubResource("GreenhouseGlassPaneMesh")
+
+[node name="GlassPanelEastOuterBack" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=1395073087]
+transform = Transform3D(3.7055573, 0.29647538, 0, -1.1503245, 0.9550405, 0, 0, 0, 1, 9.833, 4.441, -5.933)
+material_override = SubResource("GreenhouseGlassMaterial")
+mesh = SubResource("GreenhouseGlassPaneMesh")
+
+[node name="LightCordLeft" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=268958655]
+transform = Transform3D(1, 0, 0, 0, -6.081583e-05, -1, 0, 16.8, -3.6199901e-06, -7.65, 4.4, 0)
+material_override = SubResource("GreenhouseCordMaterial")
+mesh = SubResource("GreenhouseCordMesh")
+
+[node name="LightCordRight" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=799773791]
+transform = Transform3D(1, 0, 0, 0, -6.081583e-05, -1, 0, 16.8, -3.6199901e-06, 7.65, 4.4, 0)
+material_override = SubResource("GreenhouseCordMaterial")
+mesh = SubResource("GreenhouseCordMesh")
+
+[node name="BulbLeft1" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=1453735208]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.65, 4.35, -7)
+material_override = SubResource("GreenhouseBulbMaterial")
+mesh = SubResource("GreenhouseBulbMesh")
+
+[node name="BulbLeft2" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=2135441441]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.65, 4.35, -3.5)
+material_override = SubResource("GreenhouseBulbMaterial")
+mesh = SubResource("GreenhouseBulbMesh")
+
+[node name="BulbLeft3" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=1381588084]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.65, 4.35, 0)
+material_override = SubResource("GreenhouseBulbMaterial")
+mesh = SubResource("GreenhouseBulbMesh")
+
+[node name="BulbLeft4" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=466825169]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.65, 4.35, 3.5)
+material_override = SubResource("GreenhouseBulbMaterial")
+mesh = SubResource("GreenhouseBulbMesh")
+
+[node name="BulbLeft5" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=1121067164]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.65, 4.35, 7)
+material_override = SubResource("GreenhouseBulbMaterial")
+mesh = SubResource("GreenhouseBulbMesh")
+
+[node name="BulbRight1" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=1363121613]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.65, 4.35, -7)
+material_override = SubResource("GreenhouseBulbMaterial")
+mesh = SubResource("GreenhouseBulbMesh")
+
+[node name="BulbRight2" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=140186044]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.65, 4.35, -3.5)
+material_override = SubResource("GreenhouseBulbMaterial")
+mesh = SubResource("GreenhouseBulbMesh")
+
+[node name="BulbRight3" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=460483234]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.65, 4.35, 0)
+material_override = SubResource("GreenhouseBulbMaterial")
+mesh = SubResource("GreenhouseBulbMesh")
+
+[node name="BulbRight4" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=189729710]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.65, 4.35, 3.5)
+material_override = SubResource("GreenhouseBulbMaterial")
+mesh = SubResource("GreenhouseBulbMesh")
+
+[node name="BulbRight5" type="MeshInstance3D" parent="World/GreenhouseRoof" unique_id=816249769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.65, 4.35, 7)
+material_override = SubResource("GreenhouseBulbMaterial")
+mesh = SubResource("GreenhouseBulbMesh")
+
+[node name="LightLeft" type="OmniLight3D" parent="World/GreenhouseRoof" unique_id=248876449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.65, 4.2, 0)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 0.24
+omni_range = 4.0
+omni_attenuation = 1.4
+
+[node name="LightRight" type="OmniLight3D" parent="World/GreenhouseRoof" unique_id=2477166]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.65, 4.2, 0)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 0.24
+omni_range = 4.0
+omni_attenuation = 1.4
+
+[node name="FacadeVineLeft" type="Node3D" parent="World/GreenhouseRoof" unique_id=1214878601]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 3.75, 9.18)
+
+[node name="Stem" type="MeshInstance3D" parent="World/GreenhouseRoof/FacadeVineLeft" unique_id=1093892442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, 0)
+material_override = SubResource("VineStemMaterial")
+mesh = SubResource("VineStemMesh")
+
+[node name="Leaf1" type="MeshInstance3D" parent="World/GreenhouseRoof/FacadeVineLeft" unique_id=454100072]
+transform = Transform3D(0.7203577, -0.1652869, 0, 0.34797242, 0.3421699, 0, 0, 0, 0.58, -0.15, -0.28, -0.02)
+material_override = SubResource("VineLeafMaterial")
+mesh = SubResource("VineLeafMesh")
+
+[node name="Leaf2" type="MeshInstance3D" parent="World/GreenhouseRoof/FacadeVineLeft" unique_id=2122142354]
+transform = Transform3D(0.68451434, 0.1725932, 0, -0.3739519, 0.31592974, 0, 0, 0, 0.56, 0.14, -0.62, 0.02)
+material_override = SubResource("VineLeafMaterial2")
+mesh = SubResource("VineLeafMesh")
+
+[node name="Leaf3" type="MeshInstance3D" parent="World/GreenhouseRoof/FacadeVineLeft" unique_id=901808627]
+transform = Transform3D(0.7243584, -0.13353138, 0, 0.28931797, 0.33431926, 0, 0, 0, 0.56, -0.13, -0.98, -0.02)
+material_override = SubResource("VineLeafMaterial")
+mesh = SubResource("VineLeafMesh")
+
+[node name="Leaf4" type="MeshInstance3D" parent="World/GreenhouseRoof/FacadeVineLeft" unique_id=2106764712]
+transform = Transform3D(0.71220934, 0.14679377, 0, -0.31805313, 0.32871202, 0, 0, 0, 0.56, 0.13, -1.32, 0.02)
+material_override = SubResource("VineLeafMaterial2")
+mesh = SubResource("VineLeafMesh")
+
+[node name="FacadeVineRight" type="Node3D" parent="World/GreenhouseRoof" unique_id=471123896]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 3.75, 9.18)
+
+[node name="Stem" type="MeshInstance3D" parent="World/GreenhouseRoof/FacadeVineRight" unique_id=887976452]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, 0)
+material_override = SubResource("VineStemMaterial")
+mesh = SubResource("VineStemMesh")
+
+[node name="Leaf1" type="MeshInstance3D" parent="World/GreenhouseRoof/FacadeVineRight" unique_id=51830382]
+transform = Transform3D(0.7203577, 0.1652869, 0, -0.34797242, 0.3421699, 0, 0, 0, 0.58, 0.15, -0.28, -0.02)
+material_override = SubResource("VineLeafMaterial2")
+mesh = SubResource("VineLeafMesh")
+
+[node name="Leaf2" type="MeshInstance3D" parent="World/GreenhouseRoof/FacadeVineRight" unique_id=792401080]
+transform = Transform3D(0.68451434, -0.1725932, 0, 0.3739519, 0.31592974, 0, 0, 0, 0.56, -0.14, -0.62, 0.02)
+material_override = SubResource("VineLeafMaterial")
+mesh = SubResource("VineLeafMesh")
+
+[node name="Leaf3" type="MeshInstance3D" parent="World/GreenhouseRoof/FacadeVineRight" unique_id=1236543545]
+transform = Transform3D(0.7243584, 0.13353138, 0, -0.28931797, 0.33431926, 0, 0, 0, 0.56, 0.13, -0.98, -0.02)
+material_override = SubResource("VineLeafMaterial2")
+mesh = SubResource("VineLeafMesh")
+
+[node name="Leaf4" type="MeshInstance3D" parent="World/GreenhouseRoof/FacadeVineRight" unique_id=1289673489]
+transform = Transform3D(0.71220934, -0.14679377, 0, 0.31805313, 0.32871202, 0, 0, 0, 0.56, -0.13, -1.32, 0.02)
+material_override = SubResource("VineLeafMaterial")
+mesh = SubResource("VineLeafMesh")
+
+[node name="ArchVineLeft" type="Node3D" parent="World/GreenhouseRoof" unique_id=1019463563]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.1, 4.82, 0)
+
+[node name="Stem" type="MeshInstance3D" parent="World/GreenhouseRoof/ArchVineLeft" unique_id=1091926146]
+transform = Transform3D(0.65, 0, 0, 0, 0.76, 0, 0, 0, 0.65, 0, -0.62, 0)
+material_override = SubResource("VineStemMaterial")
+mesh = SubResource("VineStemMesh")
+
+[node name="Leaf1" type="MeshInstance3D" parent="World/GreenhouseRoof/ArchVineLeft" unique_id=501821122]
+transform = Transform3D(0.6581869, -0.16300468, 0, 0.35956916, 0.29837808, 0, 0, 0, 0.55, -0.14, -0.28, 0)
+material_override = SubResource("VineLeafMaterial")
+mesh = SubResource("VineLeafMesh")
+
+[node name="Leaf2" type="MeshInstance3D" parent="World/GreenhouseRoof/ArchVineLeft" unique_id=348436760]
+transform = Transform3D(0.6581869, 0.16300468, 0, -0.35956916, 0.29837808, 0, 0, 0, 0.55, 0.14, -0.65, 0)
+material_override = SubResource("VineLeafMaterial2")
+mesh = SubResource("VineLeafMesh")
+
+[node name="ArchVineRight" type="Node3D" parent="World/GreenhouseRoof" unique_id=2063566826]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 4.82, 0)
+
+[node name="Stem" type="MeshInstance3D" parent="World/GreenhouseRoof/ArchVineRight" unique_id=2103417951]
+transform = Transform3D(0.65, 0, 0, 0, 0.76, 0, 0, 0, 0.65, 0, -0.62, 0)
+material_override = SubResource("VineStemMaterial")
+mesh = SubResource("VineStemMesh")
+
+[node name="Leaf1" type="MeshInstance3D" parent="World/GreenhouseRoof/ArchVineRight" unique_id=337469241]
+transform = Transform3D(0.6581869, 0.16300468, 0, -0.35956916, 0.29837808, 0, 0, 0, 0.55, 0.14, -0.28, 0)
+material_override = SubResource("VineLeafMaterial2")
+mesh = SubResource("VineLeafMesh")
+
+[node name="Leaf2" type="MeshInstance3D" parent="World/GreenhouseRoof/ArchVineRight" unique_id=1505534451]
+transform = Transform3D(0.6581869, -0.16300468, 0, 0.35956916, 0.29837808, 0, 0, 0, 0.55, -0.14, -0.65, 0)
+material_override = SubResource("VineLeafMaterial")
+mesh = SubResource("VineLeafMesh")
+
 [node name="Exterior" type="Node3D" parent="World" unique_id=1703634704]
 
 [node name="GrassGround" type="MeshInstance3D" parent="World/Exterior" unique_id=127951510]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0)
 material_override = SubResource("GrassGroundMaterial")
 mesh = SubResource("GrassGroundMesh")
+
+[node name="ExteriorWalkway" type="StaticBody3D" parent="World/Exterior" unique_id=1510459891]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Exterior/ExteriorWalkway" unique_id=1314972866]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.31, 12.4)
+shape = SubResource("ExteriorWalkwayShape")
+
+[node name="ExteriorEntryRamp" type="StaticBody3D" parent="World/Exterior" unique_id=1706638477]
+transform = Transform3D(1, 0, 0, 0, 0.9805798, -0.19612049, 0, 0.19612049, 0.9805798, 0, -0.226, 9.4)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Exterior/ExteriorEntryRamp" unique_id=1855534326]
+shape = SubResource("ExteriorEntryRampShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/Exterior/ExteriorEntryRamp" unique_id=1600481140]
+material_override = SubResource("GrassGroundMaterial")
+mesh = SubResource("ExteriorEntryRampMesh")
+
+[node name="LeftBoundary" type="StaticBody3D" parent="World/Exterior" unique_id=1316990862]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 1.04, 12)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Exterior/LeftBoundary" unique_id=228167805]
+shape = SubResource("ExteriorSideBoundaryShape")
+
+[node name="RightBoundary" type="StaticBody3D" parent="World/Exterior" unique_id=1878208016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 1.04, 12)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Exterior/RightBoundary" unique_id=1915000806]
+shape = SubResource("ExteriorSideBoundaryShape")
+
+[node name="FrontBoundary" type="StaticBody3D" parent="World/Exterior" unique_id=589695277]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.04, 15.15)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Exterior/FrontBoundary" unique_id=1789659993]
+shape = SubResource("ExteriorFrontBoundaryShape")
 
 [node name="GrassTuft0" type="MeshInstance3D" parent="World/Exterior" unique_id=1077679810]
 transform = Transform3D(0.9, 0, 0, 0, 0.8, 0, 0, 0, 0.9, -9.5, 0.06, 10.2)
@@ -2267,6 +2782,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.34, 8.72)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/EntryDoor" unique_id=339204240]
 shape = SubResource("DoorShape")
+disabled = true
 
 [node name="DoorGlass" type="MeshInstance3D" parent="World/EntryDoor" unique_id=2026422746]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.015)
