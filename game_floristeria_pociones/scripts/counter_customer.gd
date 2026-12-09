@@ -17,6 +17,7 @@ var _walk_phase: float = 0.0
 var _base_rig_pos: Vector3 = Vector3.ZERO
 var _base_rig_rot: Vector3 = Vector3.ZERO
 var _door_node: Node3D
+var _player_node: Node3D
 var _door_visuals: Array[Node3D] = []
 var _door_visual_base: Array[Transform3D] = []
 var _door_open_t: float = 0.0
@@ -462,6 +463,7 @@ func _restore_seated_pose() -> void:
 
 func _setup_door_visuals() -> void:
 	_door_node = get_tree().current_scene.find_child("EntryDoor", true, false) as Node3D
+	_player_node = get_tree().current_scene.find_child("Player", true, false) as Node3D
 	_door_visuals.clear()
 	_door_visual_base.clear()
 	if _door_node == null:
@@ -481,12 +483,17 @@ func _setup_door_visuals() -> void:
 func _update_door_visual(delta: float) -> void:
 	if _door_node == null or _door_visuals.is_empty():
 		return
-	var target := 0.0
+	var near_door := false
 	if _state == "entering":
 		# Open when near the doorway, close after passing inside.
 		var z := customer_rig.global_position.z
-		var near_door := absf(customer_rig.global_position.x) < 1.3 and z > 7.0 and z < 10.8
-		target = 1.0 if near_door else 0.0
+		near_door = absf(customer_rig.global_position.x) < 1.3 and z > 7.0 and z < 10.8
+	if _player_node != null:
+		var player_z := _player_node.global_position.z
+		near_door = near_door or (
+			absf(_player_node.global_position.x) < 1.3 and player_z > 7.0 and player_z < 10.8
+		)
+	var target := 1.0 if near_door else 0.0
 	_door_open_t = lerpf(_door_open_t, target, 1.0 - exp(-6.0 * delta))
 	_apply_door_open(_door_open_t)
 
