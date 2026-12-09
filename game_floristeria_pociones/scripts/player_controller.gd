@@ -8,9 +8,47 @@ const ACCELERATION: float = 18.0
 @onready var camera_rig: Node3D = $CameraRig
 @onready var shop_camera: Camera3D = $CameraRig/Camera3D
 @onready var hand_anchor: Node3D = $HandAnchor
+@onready var visual_root: Node3D = $VisualRoot
+@onready var leg_left: Node3D = $VisualRoot/LegLeft
+@onready var leg_right: Node3D = $VisualRoot/LegRight
+@onready var shoe_left: Node3D = $VisualRoot/ShoeLeft
+@onready var shoe_right: Node3D = $VisualRoot/ShoeRight
+@onready var arm_left_upper: Node3D = $VisualRoot/ArmLeftUpper
+@onready var arm_left_lower: Node3D = $VisualRoot/ArmLeftLower
+@onready var hand_left: Node3D = $VisualRoot/HandLeft
+@onready var arm_right_upper: Node3D = $VisualRoot/ArmRightUpper
+@onready var arm_right_lower: Node3D = $VisualRoot/ArmRightLower
+@onready var hand_right: Node3D = $VisualRoot/HandRight
 
 var game_manager: GameManager
 var _cam_target: Vector3 = Vector3.ZERO
+var _walk_phase: float = 0.0
+var _walk_blend: float = 0.0
+
+var _base_visual_pos: Vector3
+var _base_leg_l_pos: Vector3
+var _base_leg_r_pos: Vector3
+var _base_shoe_l_pos: Vector3
+var _base_shoe_r_pos: Vector3
+var _base_leg_l_rot: Vector3
+var _base_leg_r_rot: Vector3
+var _base_shoe_l_rot: Vector3
+var _base_shoe_r_rot: Vector3
+var _base_arm_lu_pos: Vector3
+var _base_arm_ll_pos: Vector3
+var _base_hand_l_pos: Vector3
+var _base_arm_ru_pos: Vector3
+var _base_arm_rl_pos: Vector3
+var _base_hand_r_pos: Vector3
+var _base_arm_lu_rot: Vector3
+var _base_arm_ll_rot: Vector3
+var _base_hand_l_rot: Vector3
+var _base_arm_ru_rot: Vector3
+var _base_arm_rl_rot: Vector3
+var _base_hand_r_rot: Vector3
+var _base_visual_rot: Vector3
+var _base_hand_anchor_pos: Vector3
+var _base_hand_anchor_rot: Vector3
 
 
 func _ready() -> void:
@@ -21,7 +59,35 @@ func _ready() -> void:
 	camera_rig.global_position = global_position + Vector3(0.0, 7.2, 8.5)
 	camera_rig.look_at(_cam_target, Vector3.UP)
 	shop_camera.make_current()
+	_cache_pose()
 	refresh_hand_visual()
+
+
+func _cache_pose() -> void:
+	_base_visual_pos = visual_root.position
+	_base_visual_rot = visual_root.rotation
+	_base_leg_l_pos = leg_left.position
+	_base_leg_r_pos = leg_right.position
+	_base_shoe_l_pos = shoe_left.position
+	_base_shoe_r_pos = shoe_right.position
+	_base_leg_l_rot = leg_left.rotation
+	_base_leg_r_rot = leg_right.rotation
+	_base_shoe_l_rot = shoe_left.rotation
+	_base_shoe_r_rot = shoe_right.rotation
+	_base_arm_lu_pos = arm_left_upper.position
+	_base_arm_ll_pos = arm_left_lower.position
+	_base_hand_l_pos = hand_left.position
+	_base_arm_ru_pos = arm_right_upper.position
+	_base_arm_rl_pos = arm_right_lower.position
+	_base_hand_r_pos = hand_right.position
+	_base_arm_lu_rot = arm_left_upper.rotation
+	_base_arm_ll_rot = arm_left_lower.rotation
+	_base_hand_l_rot = hand_left.rotation
+	_base_arm_ru_rot = arm_right_upper.rotation
+	_base_arm_rl_rot = arm_right_lower.rotation
+	_base_hand_r_rot = hand_right.rotation
+	_base_hand_anchor_pos = hand_anchor.position
+	_base_hand_anchor_rot = hand_anchor.rotation
 
 
 func _process(_delta: float) -> void:
@@ -47,6 +113,65 @@ func _physics_process(delta: float) -> void:
 		rotation.y = lerp_angle(rotation.y, target_yaw, 1.0 - exp(-10.0 * delta))
 	move_and_slide()
 	_update_camera(delta)
+	_update_walk_animation(delta)
+
+
+func _update_walk_animation(delta: float) -> void:
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	var speed_ratio: float = clampf(horizontal_speed / MOVE_SPEED, 0.0, 1.0)
+	# Blend follows real displacement speed for smooth start/stop (no snaps).
+	_walk_blend = lerpf(_walk_blend, speed_ratio, 1.0 - exp(-8.0 * delta))
+
+	# Frequency scales with actual speed; phase keeps advancing while blended to avoid pops.
+	var step_freq := lerpf(2.4, 10.8, speed_ratio)
+	if _walk_blend > 0.001:
+		_walk_phase = wrapf(_walk_phase + delta * step_freq, 0.0, TAU)
+
+	var swing := sin(_walk_phase) * _walk_blend
+	var swing_b := sin(_walk_phase + PI) * _walk_blend
+	# Amplitude also scales with speed (subtle at low speed, fuller at full speed).
+	var amp := _walk_blend * lerpf(0.45, 1.0, speed_ratio)
+	swing *= lerpf(0.45, 1.0, speed_ratio)
+	swing_b *= lerpf(0.45, 1.0, speed_ratio)
+	var bob := absf(sin(_walk_phase * 2.0)) * 0.016 * amp
+	var sway := sin(_walk_phase) * 0.008 * amp
+
+	# Subtle body bob/sway (visual only; collider/CharacterBody3D unchanged)
+	visual_root.position = _base_visual_pos + Vector3(sway, bob, 0.0)
+	visual_root.rotation = _base_visual_rot + Vector3(0.012 * amp, 0.0, -swing * 0.025)
+
+	# Legs/shoes: alternating step swing
+	leg_left.position = _base_leg_l_pos + Vector3(0.0, maxf(0.0, swing) * 0.03, swing * 0.075)
+	leg_right.position = _base_leg_r_pos + Vector3(0.0, maxf(0.0, swing_b) * 0.03, swing_b * 0.075)
+	leg_left.rotation = _base_leg_l_rot + Vector3(swing * 0.55, 0.0, 0.0)
+	leg_right.rotation = _base_leg_r_rot + Vector3(swing_b * 0.55, 0.0, 0.0)
+
+	shoe_left.position = _base_shoe_l_pos + Vector3(0.0, maxf(0.0, swing) * 0.035, swing * 0.09)
+	shoe_right.position = _base_shoe_r_pos + Vector3(0.0, maxf(0.0, swing_b) * 0.035, swing_b * 0.09)
+	shoe_left.rotation = _base_shoe_l_rot + Vector3(swing * 0.35, 0.0, 0.0)
+	shoe_right.rotation = _base_shoe_r_rot + Vector3(swing_b * 0.35, 0.0, 0.0)
+
+	# Arms: opposite to legs, moderate range, keep hands aligned (no torso/apron clipping)
+	var arm_swing_l := swing_b
+	var arm_swing_r := swing
+	# Upper arm pivots slightly; lower arm/hand follow as a connected chain.
+	arm_left_upper.position = _base_arm_lu_pos + Vector3(0.0, -absf(arm_swing_l) * 0.004, arm_swing_l * 0.008)
+	arm_left_lower.position = _base_arm_ll_pos + Vector3(0.0, -absf(arm_swing_l) * 0.008, arm_swing_l * 0.03)
+	hand_left.position = _base_hand_l_pos + Vector3(0.0, -absf(arm_swing_l) * 0.01, arm_swing_l * 0.045)
+	arm_left_upper.rotation = _base_arm_lu_rot + Vector3(arm_swing_l * 0.2, 0.0, 0.0)
+	arm_left_lower.rotation = _base_arm_ll_rot + Vector3(arm_swing_l * 0.22, 0.0, 0.0)
+	hand_left.rotation = _base_hand_l_rot + Vector3(arm_swing_l * 0.08, 0.0, 0.0)
+
+	arm_right_upper.position = _base_arm_ru_pos + Vector3(0.0, -absf(arm_swing_r) * 0.004, arm_swing_r * 0.008)
+	arm_right_lower.position = _base_arm_rl_pos + Vector3(0.0, -absf(arm_swing_r) * 0.008, arm_swing_r * 0.03)
+	hand_right.position = _base_hand_r_pos + Vector3(0.0, -absf(arm_swing_r) * 0.01, arm_swing_r * 0.045)
+	arm_right_upper.rotation = _base_arm_ru_rot + Vector3(arm_swing_r * 0.2, 0.0, 0.0)
+	arm_right_lower.rotation = _base_arm_rl_rot + Vector3(arm_swing_r * 0.22, 0.0, 0.0)
+	hand_right.rotation = _base_hand_r_rot + Vector3(arm_swing_r * 0.08, 0.0, 0.0)
+
+	# Keep carried item aligned with right hand motion
+	hand_anchor.position = _base_hand_anchor_pos + (hand_right.position - _base_hand_r_pos)
+	hand_anchor.rotation = _base_hand_anchor_rot + Vector3(arm_swing_r * 0.06, 0.0, 0.0)
 
 
 func _update_camera(delta: float) -> void:
