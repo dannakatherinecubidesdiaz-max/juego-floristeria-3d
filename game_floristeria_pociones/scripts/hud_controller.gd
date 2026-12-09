@@ -161,8 +161,14 @@ func _refresh() -> void:
 		return
 	var order: Dictionary = game_manager.current_order
 	var tags: PackedStringArray = order.get("required_tags", PackedStringArray())
-	var kind_label: String = "ramo" if order.get("required_kind", "bouquet") == "bouquet" \
-		else "perfume"
+	var kind_label := "producto"
+	match str(order.get("required_kind", "bouquet")):
+		"bouquet":
+			kind_label = "ramo"
+		"potion":
+			kind_label = "poción"
+		"perfume":
+			kind_label = "perfume"
 	order_label.text = "Nivel %d/3  ·  Clientes: %d/%d  ·  Puntos: %d\nPEDIDO · %s · %s\nBusca %s · mín. %d · máx. 3 ingredientes · %d monedas" % [
 		game_manager.current_level,
 		game_manager.customers_served_in_level,
@@ -195,8 +201,10 @@ func _refresh() -> void:
 		]
 
 	var workbench: Workbench = get_tree().get_first_node_in_group("workbench") as Workbench
+	var station_title: String = "Estación"
 	var table_summary: String = "Vacía (0/3 ingredientes)"
 	if workbench != null:
+		station_title = workbench.get_station_title()
 		table_summary = workbench.get_contents_summary()
-	table_label.text = "Mesa · %s" % table_summary
+	table_label.text = "%s · %s" % [station_title, table_summary]
 	status_label.text = game_manager.status_message
