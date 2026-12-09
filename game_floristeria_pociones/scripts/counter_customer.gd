@@ -66,15 +66,27 @@ var _base_hand_l_rot: Vector3
 var _base_hand_r_rot: Vector3
 
 const WALK_SPEED := 2.2
+const OUTFIT_PARTS := ["CustomerBody", "ArmLeft", "ArmRight", "LegLeft", "LegRight"]
+const SKIN_PARTS := ["CustomerHead", "CustomerFace", "CustomerNose", "HandLeft", "HandRight"]
+const HAIR_PARTS := [
+	"CustomerHairBack", "CustomerBangs", "CustomerPonytail", "CustomerShortHair",
+	"CustomerBeard", "CustomerMustacheLeft", "CustomerMustacheRight"
+]
+const BOW_PARTS := ["HairBow", "HairBowLeft", "HairBowRight", "HairBowKnot"]
+const ACCESSORY_PARTS := ["CustomerCollar", "CustomerBeret"]
+const SHOE_PARTS := ["ShoeLeft", "ShoeRight"]
 
+var _appearance_index: int = -1
+var _base_appearance_materials: Dictionary = {}
 
 func _ready() -> void:
 	add_to_group("interactable")
 	order_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	game_manager = get_tree().get_first_node_in_group("game_manager") as GameManager
 	_cache_rig_parts()
-	# Seated pose is authored in child local transforms; rig stays at origin.
-	_base_rig_pos = Vector3.ZERO
+	_cache_appearance_materials()
+	# Center the torso over the bench and rest its base on the seat.
+	_base_rig_pos = Vector3(0.0, -0.005, 1.2)
 	_base_rig_rot = Vector3.ZERO
 	_setup_door_visuals()
 	_start_entrance()
@@ -178,6 +190,7 @@ func _refresh_customer() -> void:
 
 
 func _start_entrance() -> void:
+	_apply_next_appearance()
 	# Build a path in world space: outside front door -> inside door -> aisle -> side of seat -> seat.
 	var seat_world := global_transform * _base_rig_pos
 	# Door opening is around world x=0, z~8.7. Outside is z>9.2. Keep clear of walls/counter/bench.
@@ -197,6 +210,117 @@ func _start_entrance() -> void:
 	_apply_standing_walk_pose()
 	_set_walk_pose(0.0)
 	_refresh_customer()
+
+
+func _cache_appearance_materials() -> void:
+	for part_name in OUTFIT_PARTS + SKIN_PARTS + HAIR_PARTS + BOW_PARTS + ACCESSORY_PARTS + SHOE_PARTS:
+		var mesh := customer_rig.get_node_or_null(part_name) as MeshInstance3D
+		if mesh == null:
+			push_error("Missing customer appearance mesh: %s" % part_name)
+			continue
+		var material := mesh.material_override as StandardMaterial3D
+		if material == null:
+			push_error("Missing customer appearance material: %s" % part_name)
+			continue
+		_base_appearance_materials[part_name] = material
+
+
+func _apply_next_appearance() -> void:
+	_appearance_index = (_appearance_index + 1) % 8
+	match _appearance_index:
+		0:
+			_set_customer_appearance(
+				Color(0.72, 0.62, 0.84), Color(0.95, 0.8, 0.68), Color(0.36, 0.24, 0.17),
+				Color(0.95, 0.68, 0.76), Color(0.62, 0.42, 0.38),
+				true, true, false, true, false, false, false
+			)
+		1:
+			_set_customer_appearance(
+				Color(0.45, 0.58, 0.43), Color(0.68, 0.45, 0.34), Color(0.17, 0.13, 0.12),
+				Color(0.88, 0.66, 0.34), Color(0.33, 0.25, 0.2),
+				false, false, true, true, false, false, true
+			)
+		2:
+			_set_customer_appearance(
+				Color(0.45, 0.58, 0.43), Color(0.95, 0.78, 0.67), Color(0.3, 0.2, 0.14),
+				Color(0.91, 0.75, 0.48), Color(0.55, 0.36, 0.28),
+				false, true, true, true, false, false, false
+			)
+		3:
+			_set_customer_appearance(
+				Color(0.4, 0.57, 0.7), Color(0.88, 0.66, 0.51), Color(0.18, 0.16, 0.15),
+				Color(0.91, 0.79, 0.57), Color(0.3, 0.31, 0.35),
+				false, false, false, false, true, false, true
+			)
+		4:
+			_set_customer_appearance(
+				Color(0.43, 0.6, 0.73), Color(0.88, 0.66, 0.52), Color(0.2, 0.23, 0.3),
+				Color(0.91, 0.79, 0.57), Color(0.32, 0.34, 0.4),
+				false, false, false, true, false, false, false
+			)
+		5:
+			_set_customer_appearance(
+				Color(0.69, 0.37, 0.27), Color(0.82, 0.58, 0.43), Color(0.27, 0.19, 0.15),
+				Color(0.91, 0.68, 0.3), Color(0.34, 0.23, 0.18),
+				false, false, false, false, true, true, false
+			)
+		6:
+			_set_customer_appearance(
+				Color(0.73, 0.39, 0.28), Color(0.98, 0.76, 0.61), Color(0.55, 0.28, 0.18),
+				Color(0.91, 0.68, 0.3), Color(0.39, 0.25, 0.2),
+				false, true, false, true, false, false, false
+			)
+		7:
+			_set_customer_appearance(
+				Color(0.68, 0.58, 0.42), Color(0.73, 0.5, 0.38), Color(0.42, 0.27, 0.16),
+				Color(0.46, 0.59, 0.44), Color(0.35, 0.25, 0.19),
+				false, false, true, false, true, false, false
+			)
+
+
+func _set_customer_appearance(
+	outfit_color: Color,
+	skin_color: Color,
+	hair_color: Color,
+	accent_color: Color,
+	shoe_color: Color,
+	show_bow: bool,
+	show_ponytail: bool,
+	show_beret: bool,
+	show_bangs: bool,
+	show_short_hair: bool,
+	show_beard: bool,
+	show_mustache: bool
+) -> void:
+	_tint_appearance_parts(OUTFIT_PARTS, outfit_color)
+	_tint_appearance_parts(SKIN_PARTS, skin_color)
+	_tint_appearance_parts(HAIR_PARTS, hair_color)
+	_tint_appearance_parts(BOW_PARTS, accent_color)
+	_tint_appearance_parts(ACCESSORY_PARTS, accent_color)
+	_tint_appearance_parts(SHOE_PARTS, shoe_color)
+	var body := customer_rig.get_node("CustomerBody") as MeshInstance3D
+	body.scale.x = 1.08 if _appearance_index % 2 == 1 else 1.0
+	for part_name in BOW_PARTS:
+		(customer_rig.get_node(part_name) as MeshInstance3D).visible = show_bow
+	(customer_rig.get_node("CustomerPonytail") as MeshInstance3D).visible = show_ponytail
+	(customer_rig.get_node("CustomerBeret") as MeshInstance3D).visible = show_beret
+	(customer_rig.get_node("CustomerBangs") as MeshInstance3D).visible = show_bangs
+	(customer_rig.get_node("CustomerShortHair") as MeshInstance3D).visible = show_short_hair
+	(customer_rig.get_node("CustomerBeard") as MeshInstance3D).visible = show_beard
+	(customer_rig.get_node("CustomerMustacheLeft") as MeshInstance3D).visible = show_mustache
+	(customer_rig.get_node("CustomerMustacheRight") as MeshInstance3D).visible = show_mustache
+
+
+func _tint_appearance_parts(part_names: Array, tint: Color) -> void:
+	for part_name in part_names:
+		var mesh := customer_rig.get_node_or_null(part_name) as MeshInstance3D
+		var base_material := _base_appearance_materials.get(part_name) as StandardMaterial3D
+		if mesh == null or base_material == null:
+			push_error("Cannot tint customer appearance mesh: %s" % part_name)
+			continue
+		var tinted_material := base_material.duplicate() as StandardMaterial3D
+		tinted_material.albedo_color = tint
+		mesh.material_override = tinted_material
 
 
 func _update_entrance(delta: float) -> void:
@@ -244,16 +368,16 @@ func _apply_standing_walk_pose() -> void:
 	# Temporary upright pose for walking (keeps parts connected). Seated base pose is restored on arrival.
 	# Legs/shoes: straight, grounded (shoe bottom ~ y=0).
 	if _leg_l:
-		_leg_l.position = Vector3(-0.12, 0.42, 0.65)
+		_leg_l.position = Vector3(-0.12, 0.395, 0.65)
 		_leg_l.rotation = Vector3(0.0, 0.0, 0.0)
 	if _leg_r:
-		_leg_r.position = Vector3(0.12, 0.42, 0.65)
+		_leg_r.position = Vector3(0.12, 0.395, 0.65)
 		_leg_r.rotation = Vector3(0.0, 0.0, 0.0)
 	if _shoe_l:
-		_shoe_l.position = Vector3(-0.12, 0.05, 0.6)
+		_shoe_l.position = Vector3(-0.12, 0.05, 0.65)
 		_shoe_l.rotation = Vector3(0.0, 0.0, 0.0)
 	if _shoe_r:
-		_shoe_r.position = Vector3(0.12, 0.05, 0.6)
+		_shoe_r.position = Vector3(0.12, 0.05, 0.65)
 		_shoe_r.rotation = Vector3(0.0, 0.0, 0.0)
 	# Arms/hands: relaxed at sides, connected to torso.
 	if _arm_l:
@@ -296,10 +420,20 @@ func _set_walk_pose(swing: float) -> void:
 		_leg_r.position = _base_leg_r_pos + Vector3(0.0, maxf(0.0, -s) * 0.01, -s * 0.06)
 		_leg_r.rotation = _base_leg_r_rot + Vector3(-s * 0.55, 0.0, 0.0)
 	if _shoe_l:
-		_shoe_l.position = _base_shoe_l_pos + Vector3(0.0, maxf(0.0, s) * 0.015, s * 0.075)
+		var leg_swing_l := s * 0.55
+		_shoe_l.position = _base_shoe_l_pos + Vector3(
+			0.0,
+			maxf(0.0, s) * 0.01 + 0.3 * (1.0 - cos(leg_swing_l)),
+			s * 0.06 - 0.3 * sin(leg_swing_l)
+		)
 		_shoe_l.rotation = _base_shoe_l_rot + Vector3(s * 0.25, 0.0, 0.0)
 	if _shoe_r:
-		_shoe_r.position = _base_shoe_r_pos + Vector3(0.0, maxf(0.0, -s) * 0.015, -s * 0.075)
+		var leg_swing_r := -s * 0.55
+		_shoe_r.position = _base_shoe_r_pos + Vector3(
+			0.0,
+			maxf(0.0, -s) * 0.01 + 0.3 * (1.0 - cos(leg_swing_r)),
+			-s * 0.06 - 0.3 * sin(leg_swing_r)
+		)
 		_shoe_r.rotation = _base_shoe_r_rot + Vector3(-s * 0.25, 0.0, 0.0)
 	if _arm_l:
 		_arm_l.rotation = _base_arm_l_rot + Vector3(-s * 0.25, 0.0, 0.0)
