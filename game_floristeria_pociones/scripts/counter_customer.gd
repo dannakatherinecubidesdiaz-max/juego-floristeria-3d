@@ -498,8 +498,8 @@ func _apply_door_open(t: float) -> void:
 	for i in range(_door_visuals.size()):
 		var n := _door_visuals[i]
 		var base: Transform3D = _door_visual_base[i]
-		var tr := base
-		tr.origin = base.origin + offset
-		tr.basis = Basis.from_euler(base.basis.get_euler() + rot) 
-		n.transform = tr
+		var target_transform := base
+		target_transform.origin = base.origin + offset
+		target_transform.basis = Basis.from_euler(base.basis.get_euler() + rot) 
+		n.transform = target_transform
 
