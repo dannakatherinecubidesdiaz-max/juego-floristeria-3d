@@ -1,4 +1,4 @@
-﻿[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://game_floristeria_pociones/scripts/player_controller.gd" id="1_player"]
 
@@ -7,59 +7,113 @@ radius = 0.36
 height = 1.55
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
-radius = 0.3
-height = 1.05
+radius = 0.27
+height = 0.76
 
 [sub_resource type="SphereMesh" id="SphereMesh_head"]
 radius = 0.24
 height = 0.48
 
 [sub_resource type="SphereMesh" id="SphereMesh_eye"]
+radius = 0.028
+height = 0.056
+
+[sub_resource type="SphereMesh" id="SphereMesh_nose"]
 radius = 0.03
 height = 0.06
 
-[sub_resource type="SphereMesh" id="SphereMesh_nose"]
-radius = 0.035
-height = 0.07
+[sub_resource type="SphereMesh" id="SphereMesh_cheek"]
+radius = 0.032
+height = 0.05
 
 [sub_resource type="BoxMesh" id="BoxMesh_apron"]
-size = Vector3(0.46, 0.62, 0.24)
+size = Vector3(0.34, 0.5, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_apron_skirt"]
+size = Vector3(0.42, 0.3, 0.18)
 
 [sub_resource type="BoxMesh" id="BoxMesh_strap"]
-size = Vector3(0.06, 0.22, 0.06)
+size = Vector3(0.05, 0.24, 0.04)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_hat"]
+[sub_resource type="SphereMesh" id="SphereMesh_hair_bun"]
+radius = 0.23
+height = 0.28
+
+[sub_resource type="BoxMesh" id="BoxMesh_bangs"]
+size = Vector3(0.34, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sidelock"]
+size = Vector3(0.08, 0.26, 0.1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_beret"]
+top_radius = 0.24
+bottom_radius = 0.26
+height = 0.08
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_beret_top"]
 top_radius = 0.16
-bottom_radius = 0.28
-height = 0.2
+bottom_radius = 0.2
+height = 0.06
 
-[sub_resource type="StandardMaterial3D" id="Material_shirt"]
-albedo_color = Color(0.78, 0.52, 0.42, 1)
-roughness = 0.85
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_upper_arm"]
+radius = 0.065
+height = 0.28
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_forearm"]
+radius = 0.058
+height = 0.24
+
+[sub_resource type="SphereMesh" id="SphereMesh_hand"]
+radius = 0.072
+height = 0.144
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_leg"]
+radius = 0.085
+height = 0.34
+
+[sub_resource type="BoxMesh" id="BoxMesh_shoe"]
+size = Vector3(0.16, 0.1, 0.26)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_collar"]
+top_radius = 0.16
+bottom_radius = 0.2
+height = 0.06
+
+[sub_resource type="StandardMaterial3D" id="Material_dress"]
+albedo_color = Color(0.56, 0.7, 0.58, 1)
+roughness = 0.88
 
 [sub_resource type="StandardMaterial3D" id="Material_apron"]
-albedo_color = Color(0.93, 0.88, 0.78, 1)
-roughness = 0.9
+albedo_color = Color(0.96, 0.93, 0.86, 1)
+roughness = 0.92
 
 [sub_resource type="StandardMaterial3D" id="Material_skin"]
-albedo_color = Color(0.93, 0.74, 0.62, 1)
-roughness = 0.75
+albedo_color = Color(0.95, 0.8, 0.69, 1)
+roughness = 0.72
 
 [sub_resource type="StandardMaterial3D" id="Material_hair"]
-albedo_color = Color(0.32, 0.2, 0.14, 1)
-roughness = 0.9
+albedo_color = Color(0.24, 0.16, 0.11, 1)
+roughness = 0.92
 
 [sub_resource type="StandardMaterial3D" id="Material_eye"]
-albedo_color = Color(0.12, 0.1, 0.1, 1)
-roughness = 0.4
+albedo_color = Color(0.16, 0.11, 0.1, 1)
+roughness = 0.35
 
 [sub_resource type="StandardMaterial3D" id="Material_blush"]
-albedo_color = Color(0.92, 0.58, 0.56, 1)
+albedo_color = Color(0.94, 0.62, 0.6, 1)
 roughness = 0.8
 
-[sub_resource type="StandardMaterial3D" id="Material_hat"]
-albedo_color = Color(0.58, 0.38, 0.24, 1)
-roughness = 0.85
+[sub_resource type="StandardMaterial3D" id="Material_beret"]
+albedo_color = Color(0.58, 0.4, 0.28, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="Material_shoe"]
+albedo_color = Color(0.46, 0.31, 0.22, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="Material_mouth"]
+albedo_color = Color(0.82, 0.45, 0.46, 1)
+roughness = 0.7
 
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("1_player")
@@ -69,73 +123,167 @@ position = Vector3(0, 0.82, 0)
 shape = SubResource("CapsuleShape_player")
 
 [node name="VisualRoot" type="Node3D" parent="."]
-position = Vector3(0, 0.78, 0)
+position = Vector3(0, 0.8, 0)
 
-[node name="BodyMesh" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0, -0.05, 0)
+[node name="BodyDress" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, -0.02, 0)
 mesh = SubResource("CapsuleMesh_body")
-material_override = SubResource("Material_shirt")
+material_override = SubResource("Material_dress")
 
-[node name="Apron" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0, -0.1, -0.12)
+[node name="DressCollar" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 0.35, -0.01)
+mesh = SubResource("CylinderMesh_collar")
+material_override = SubResource("Material_apron")
+
+[node name="ApronSkirt" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, -0.18, -0.13)
+mesh = SubResource("BoxMesh_apron_skirt")
+material_override = SubResource("Material_apron")
+
+[node name="ApronBib" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 0.06, -0.16)
 mesh = SubResource("BoxMesh_apron")
 material_override = SubResource("Material_apron")
 
 [node name="ApronStrapLeft" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(-0.12, 0.28, -0.08)
+position = Vector3(-0.1, 0.3, -0.12)
+rotation = Vector3(0, 0, 0.18)
 mesh = SubResource("BoxMesh_strap")
 material_override = SubResource("Material_apron")
 
 [node name="ApronStrapRight" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0.12, 0.28, -0.08)
+position = Vector3(0.1, 0.3, -0.12)
+rotation = Vector3(0, 0, -0.18)
 mesh = SubResource("BoxMesh_strap")
 material_override = SubResource("Material_apron")
 
 [node name="Head" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0, 0.62, 0)
+position = Vector3(0, 0.56, 0)
 mesh = SubResource("SphereMesh_head")
 material_override = SubResource("Material_skin")
 
-[node name="Hair" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0, 0.72, -0.02)
-scale = Vector3(1.05, 0.7, 1.02)
-mesh = SubResource("SphereMesh_head")
+[node name="HairBack" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 0.58, 0.03)
+scale = Vector3(1.04, 0.95, 0.96)
+mesh = SubResource("SphereMesh_hair_bun")
 material_override = SubResource("Material_hair")
 
-[node name="Hat" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0, 0.9, 0)
-mesh = SubResource("CylinderMesh_hat")
-material_override = SubResource("Material_hat")
+[node name="HairBangs" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 0.68, -0.16)
+mesh = SubResource("BoxMesh_bangs")
+material_override = SubResource("Material_hair")
+
+[node name="HairSideLeft" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(-0.22, 0.48, -0.02)
+mesh = SubResource("BoxMesh_sidelock")
+material_override = SubResource("Material_hair")
+
+[node name="HairSideRight" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0.22, 0.48, -0.02)
+mesh = SubResource("BoxMesh_sidelock")
+material_override = SubResource("Material_hair")
+
+[node name="BeretBase" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0.02, 0.79, 0)
+rotation = Vector3(0, 0, -0.12)
+mesh = SubResource("CylinderMesh_beret")
+material_override = SubResource("Material_beret")
+
+[node name="BeretTop" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0.02, 0.84, 0)
+rotation = Vector3(0, 0, -0.12)
+mesh = SubResource("CylinderMesh_beret_top")
+material_override = SubResource("Material_beret")
 
 [node name="EyeLeft" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(-0.08, 0.64, -0.2)
+position = Vector3(-0.075, 0.58, -0.22)
 mesh = SubResource("SphereMesh_eye")
 material_override = SubResource("Material_eye")
 
 [node name="EyeRight" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0.08, 0.64, -0.2)
+position = Vector3(0.075, 0.58, -0.22)
 mesh = SubResource("SphereMesh_eye")
 material_override = SubResource("Material_eye")
 
 [node name="Nose" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0, 0.58, -0.23)
+position = Vector3(0, 0.53, -0.235)
 mesh = SubResource("SphereMesh_nose")
 material_override = SubResource("Material_skin")
 
+[node name="Mouth" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 0.48, -0.225)
+scale = Vector3(1.2, 0.35, 0.5)
+mesh = SubResource("SphereMesh_cheek")
+material_override = SubResource("Material_mouth")
+
 [node name="BlushLeft" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(-0.13, 0.57, -0.19)
-scale = Vector3(1.2, 0.7, 0.4)
-mesh = SubResource("SphereMesh_eye")
+position = Vector3(-0.13, 0.52, -0.2)
+scale = Vector3(1.1, 0.65, 0.35)
+mesh = SubResource("SphereMesh_cheek")
 material_override = SubResource("Material_blush")
 
 [node name="BlushRight" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0.13, 0.57, -0.19)
-scale = Vector3(1.2, 0.7, 0.4)
-mesh = SubResource("SphereMesh_eye")
+position = Vector3(0.13, 0.52, -0.2)
+scale = Vector3(1.1, 0.65, 0.35)
+mesh = SubResource("SphereMesh_cheek")
 material_override = SubResource("Material_blush")
 
+[node name="ArmLeftUpper" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(-0.285, 0.16, -0.02)
+rotation = Vector3(0.28, 0.04, 0.22)
+mesh = SubResource("CapsuleMesh_upper_arm")
+material_override = SubResource("Material_dress")
+
+[node name="ArmLeftLower" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(-0.325, -0.03, -0.07)
+rotation = Vector3(0.72, 0.04, 0.1)
+mesh = SubResource("CapsuleMesh_forearm")
+material_override = SubResource("Material_skin")
+
+[node name="HandLeft" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(-0.34, -0.17, -0.14)
+mesh = SubResource("SphereMesh_hand")
+material_override = SubResource("Material_skin")
+
+[node name="ArmRightUpper" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0.285, 0.16, -0.02)
+rotation = Vector3(0.28, -0.04, -0.22)
+mesh = SubResource("CapsuleMesh_upper_arm")
+material_override = SubResource("Material_dress")
+
+[node name="ArmRightLower" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0.325, -0.03, -0.07)
+rotation = Vector3(0.72, -0.04, -0.1)
+mesh = SubResource("CapsuleMesh_forearm")
+material_override = SubResource("Material_skin")
+
+[node name="HandRight" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0.34, -0.17, -0.14)
+mesh = SubResource("SphereMesh_hand")
+material_override = SubResource("Material_skin")
+
+[node name="LegLeft" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(-0.11, -0.52, 0.0)
+mesh = SubResource("CapsuleMesh_leg")
+material_override = SubResource("Material_dress")
+
+[node name="LegRight" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0.11, -0.52, 0.0)
+mesh = SubResource("CapsuleMesh_leg")
+material_override = SubResource("Material_dress")
+
+[node name="ShoeLeft" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(-0.11, -0.72, -0.04)
+mesh = SubResource("BoxMesh_shoe")
+material_override = SubResource("Material_shoe")
+
+[node name="ShoeRight" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0.11, -0.72, -0.04)
+mesh = SubResource("BoxMesh_shoe")
+material_override = SubResource("Material_shoe")
+
 [node name="HandAnchor" type="Node3D" parent="."]
-position = Vector3(0.48, 1.12, -0.48)
+position = Vector3(0.34, 0.64, -0.2)
 
 [node name="InteractionRay" type="RayCast3D" parent="."]
 position = Vector3(0, 1.05, 0)
