@@ -10,24 +10,21 @@ const ACCELERATION: float = 18.0
 @onready var hand_anchor: Node3D = $HandAnchor
 
 var game_manager: GameManager
+var _cam_target: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
 	_ensure_input_actions()
 	game_manager = get_tree().get_first_node_in_group("game_manager") as GameManager
 	camera_rig.top_level = true
+	_cam_target = global_position + Vector3(0.0, 0.75, 0.0)
 	camera_rig.global_position = global_position + Vector3(0.0, 7.2, 8.5)
+	camera_rig.look_at(_cam_target, Vector3.UP)
 	shop_camera.make_current()
 	refresh_hand_visual()
 
 
-func _process(delta: float) -> void:
-	var camera_target := global_position + Vector3(0.0, 0.75, 0.0)
-	var desired_position := global_position + Vector3(0.0, 7.2, 8.5)
-	camera_rig.global_position = camera_rig.global_position.lerp(
-		desired_position, 1.0 - exp(-5.0 * delta)
-	)
-	camera_rig.look_at(camera_target, Vector3.UP)
+func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("interact"):
 		_try_interact()
 
@@ -46,8 +43,21 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 
 	if direction.length_squared() > 0.01:
-		rotation.y = atan2(-direction.x, -direction.z)
+		var target_yaw := atan2(-direction.x, -direction.z)
+		rotation.y = lerp_angle(rotation.y, target_yaw, 1.0 - exp(-10.0 * delta))
 	move_and_slide()
+	_update_camera(delta)
+
+
+func _update_camera(delta: float) -> void:
+	var desired_target := global_position + Vector3(0.0, 0.75, 0.0)
+	var desired_position := global_position + Vector3(0.0, 7.2, 8.5)
+	var t := 1.0 - exp(-6.0 * delta)
+	_cam_target = _cam_target.lerp(desired_target, t)
+	camera_rig.global_position = camera_rig.global_position.lerp(desired_position, t)
+	var look_dir := _cam_target - camera_rig.global_position
+	if look_dir.length_squared() > 0.001:
+		camera_rig.look_at(_cam_target, Vector3.UP)
 
 
 func can_receive_ingredient() -> bool:
