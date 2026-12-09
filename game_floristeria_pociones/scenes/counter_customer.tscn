@@ -64,7 +64,7 @@ height = 0.14
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_leg"]
 radius = 0.08
-height = 0.3
+height = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_shoe"]
 size = Vector3(0.15, 0.09, 0.24)
@@ -229,10 +229,47 @@ scale = Vector3(1.45, 0.35, 0.6)
 mesh = SubResource("SphereMesh_hair")
 material_override = SubResource("Material_hair")
 
+[node name="CustomerBeret" type="MeshInstance3D" parent="CustomerRig"]
+visible = false
+position = Vector3(0, 2.28, 0.65)
+scale = Vector3(1.0, 0.4, 1.0)
+mesh = SubResource("SphereMesh_hair")
+material_override = SubResource("Material_hair")
+
+[node name="CustomerShortHair" type="MeshInstance3D" parent="CustomerRig"]
+visible = false
+position = Vector3(0, 2.19, 0.68)
+scale = Vector3(1.0, 0.4, 0.85)
+mesh = SubResource("SphereMesh_hair")
+material_override = SubResource("Material_hair")
+
 [node name="CustomerPonytail" type="MeshInstance3D" parent="CustomerRig"]
 position = Vector3(0.28, 1.88, 0.8)
 rotation = Vector3(0.35, 0, -0.45)
 mesh = SubResource("BoxMesh_ponytail")
+material_override = SubResource("Material_hair")
+
+[node name="CustomerBeard" type="MeshInstance3D" parent="CustomerRig"]
+visible = false
+position = Vector3(0, 1.84, 0.44)
+scale = Vector3(0.62, 0.3, 0.24)
+mesh = SubResource("SphereMesh_hair")
+material_override = SubResource("Material_hair")
+
+[node name="CustomerMustacheLeft" type="MeshInstance3D" parent="CustomerRig"]
+visible = false
+position = Vector3(-0.035, 1.96, 0.36)
+rotation = Vector3(0, 0, 0.18)
+scale = Vector3(1.2, 0.55, 0.55)
+mesh = SubResource("SphereMesh_cheek")
+material_override = SubResource("Material_hair")
+
+[node name="CustomerMustacheRight" type="MeshInstance3D" parent="CustomerRig"]
+visible = false
+position = Vector3(0.035, 1.96, 0.36)
+rotation = Vector3(0, 0, -0.18)
+scale = Vector3(1.2, 0.55, 0.55)
+mesh = SubResource("SphereMesh_cheek")
 material_override = SubResource("Material_hair")
 
 [node name="CustomerFace" type="MeshInstance3D" parent="CustomerRig"]
@@ -319,24 +356,24 @@ mesh = SubResource("SphereMesh_hand")
 material_override = SubResource("Material_skin")
 
 [node name="LegLeft" type="MeshInstance3D" parent="CustomerRig"]
-position = Vector3(-0.12, 0.72, 0.42)
-rotation = Vector3(-1.35, 0, 0)
+position = Vector3(-0.12, 0.4, 0.35)
+rotation = Vector3(0.8, 0, 0)
 mesh = SubResource("CapsuleMesh_leg")
 material_override = SubResource("Material_customer")
 
 [node name="LegRight" type="MeshInstance3D" parent="CustomerRig"]
-position = Vector3(0.12, 0.72, 0.42)
-rotation = Vector3(-1.35, 0, 0)
+position = Vector3(0.12, 0.4, 0.35)
+rotation = Vector3(0.8, 0, 0)
 mesh = SubResource("CapsuleMesh_leg")
 material_override = SubResource("Material_customer")
 
 [node name="ShoeLeft" type="MeshInstance3D" parent="CustomerRig"]
-position = Vector3(-0.12, 0.05, 0.22)
+position = Vector3(-0.12, 0.05, 0.15)
 mesh = SubResource("BoxMesh_shoe")
 material_override = SubResource("Material_shoe")
 
 [node name="ShoeRight" type="MeshInstance3D" parent="CustomerRig"]
-position = Vector3(0.12, 0.05, 0.22)
+position = Vector3(0.12, 0.05, 0.15)
 mesh = SubResource("BoxMesh_shoe")
 material_override = SubResource("Material_shoe")
 
